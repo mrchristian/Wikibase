@@ -13,7 +13,13 @@
  * See: https://www.mediawiki.org/wiki/Extension:SPARQL
  */
 
-wfLoadExtension( 'SPARQL' );
+if ( file_exists( "$IP/extensions/Scribunto/extension.json" ) ) {
+	wfLoadExtension( 'Scribunto' );
+}
+
+if ( file_exists( "$IP/extensions/SPARQL/extension.json" ) ) {
+	wfLoadExtension( 'SPARQL' );
+}
 
 // Point to the internal Blazegraph container — avoids nginx round-trips,
 // works identically in both local dev and production.

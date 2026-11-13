@@ -126,10 +126,20 @@ $tcpTest = Test-NetConnection -ComputerName $DEV_HOST -Port 22 -InformationLevel
 if (-not $tcpTest) { Die "Cannot reach DEV port 22. Server may be down or firewall blocking." }
 OK "SSH port reachable"
 
+Write-Host "Testing Docker on DEV ($DEV_HOST)..." -ForegroundColor Yellow
+$devDockerStatus = ssh -i $SSH_KEY "${DEV_USER}@${DEV_HOST}" "docker info --format '{{.ServerVersion}}' 2>/dev/null"
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($devDockerStatus)) { Die "DEV Docker daemon is not responding. SSH is reachable, but Docker is down or unavailable. Run: ssh root@${DEV_HOST} 'docker ps || systemctl status docker'" }
+OK "Docker daemon reachable on DEV"
+
 Write-Host "Testing SSH to PROD ($PROD_HOST)..." -ForegroundColor Yellow
 $tcpTest = Test-NetConnection -ComputerName $PROD_HOST -Port 22 -InformationLevel Quiet -WarningAction SilentlyContinue
 if (-not $tcpTest) { Die "Cannot reach PROD port 22. Server may be down or firewall blocking." }
 OK "SSH port reachable"
+
+Write-Host "Testing Docker on PROD ($PROD_HOST)..." -ForegroundColor Yellow
+$prodDockerStatus = ssh -i $SSH_KEY "${PROD_USER}@${PROD_HOST}" "docker info --format '{{.ServerVersion}}' 2>/dev/null"
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($prodDockerStatus)) { Die "PROD Docker daemon is not responding. SSH is reachable, but Docker is down or unavailable. Run: ssh root@${PROD_HOST} 'docker ps || systemctl status docker'" }
+OK "Docker daemon reachable on PROD"
 
 OK "Pre-flight passed"
 
@@ -161,6 +171,8 @@ OK "Dump at $DEV_HOST_TEMP on DEV host"
 Step "3/8  Downloading dump to LOCAL machine"
 
 scp -i $SSH_KEY "${DEV_USER}@${DEV_HOST}:${DEV_HOST_TEMP}" $LOCAL_FILE
+if ($LASTEXITCODE -ne 0) { Die "SCP download from DEV failed. Check remote file and disk space on the Windows workstation." }
+if (-not (Test-Path $LOCAL_FILE)) { Die "Downloaded dump not found at $LOCAL_FILE after SCP." }
 $fileSize = (Get-Item $LOCAL_FILE).Length
 if ($fileSize -lt 1MB) { Die "Dump is too small ($fileSize bytes) - mysqldump likely failed." }
 OK "Dump: $([math]::Round($fileSize/1MB, 1)) MB - $LOCAL_FILE"

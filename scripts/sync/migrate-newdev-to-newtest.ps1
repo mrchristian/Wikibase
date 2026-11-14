@@ -144,6 +144,12 @@ $DST_MW_ADMIN_PASS = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo grep -E '^
 if ([string]::IsNullOrEmpty($DST_MW_ADMIN_PASS)) { Die "Could not read new-TEST MW_ADMIN_PASS." }
 OK "new-TEST MW_ADMIN_PASS resolved (will be re-applied after migration)"
 
+$DST_MW_CONF = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} sh -lc 'printenv MW_CONFIG_FILE 2>/dev/null || true'").Trim()
+if ([string]::IsNullOrEmpty($DST_MW_CONF)) {
+    $DST_MW_CONF = "/var/www/html/extensions/WikibaseSuite/config/Settings.php"
+}
+OK "new-TEST maintenance config resolved: $DST_MW_CONF"
+
 # ---------------------------------------------------------------------------
 # Step 1 -- Dump new-DEV database inside the container
 # ---------------------------------------------------------------------------
@@ -213,11 +219,29 @@ if ($LASTEXITCODE -ne 0) {
 # ---------------------------------------------------------------------------
 Step "5/8  Running MediaWiki update on new-TEST"
 
-ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php update --conf /config/LocalSettings.php --quick"
+$dstWgServer = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} printenv MW_WG_SERVER 2>/dev/null || true").Trim()
+if ([string]::IsNullOrEmpty($dstWgServer)) {
+    Write-Host "[WARN] MW_WG_SERVER is missing in new-TEST wikibase container; reapplying compose environment..." -ForegroundColor Yellow
+
+    ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+cd ${DST_REMOTE_DIR}
+sudo $DST_COMPOSE up -d wikibase wikibase-sitelinks-init
+"@ -replace "`r`n", "`n")
+    if ($LASTEXITCODE -ne 0) { Die "Failed to re-apply docker compose services on new-TEST." }
+
+    $dstWgServer = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} printenv MW_WG_SERVER 2>/dev/null || true").Trim()
+    if ([string]::IsNullOrEmpty($dstWgServer)) {
+        Die "MW_WG_SERVER is still missing on new-TEST after compose refresh. Check docker-compose.test.yml and /opt/wikibase/.env on new-TEST."
+    }
+
+    OK "MW_WG_SERVER restored on new-TEST: $dstWgServer"
+}
+
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php update --conf '${DST_MW_CONF}' --quick"
 if ($LASTEXITCODE -ne 0) { Die "MediaWiki update on new-TEST failed." }
 OK "MediaWiki update complete"
 
-ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php rebuildrecentchanges --conf /config/LocalSettings.php"
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php rebuildrecentchanges --conf '${DST_MW_CONF}'"
 OK "recentchanges rebuilt on new-TEST"
 
 # ---------------------------------------------------------------------------
@@ -225,7 +249,7 @@ OK "recentchanges rebuilt on new-TEST"
 # ---------------------------------------------------------------------------
 Step "6/8  Resetting new-TEST admin password to its own .env value"
 
-ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php changePassword --conf /config/LocalSettings.php --user=admin --password='${DST_MW_ADMIN_PASS}'"
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php changePassword --conf '${DST_MW_CONF}' --user=admin --password='${DST_MW_ADMIN_PASS}'"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[WARN] changePassword on new-TEST failed (non-fatal -- check manually)." -ForegroundColor Yellow
 } else {
@@ -233,9 +257,23 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # ---------------------------------------------------------------------------
-# Step 7 -- Re-register new-TEST sitelinks then restart wikibase
+# Step 7 -- Pull latest repo config on new-TEST
 # ---------------------------------------------------------------------------
-Step "7/8  Re-registering new-TEST sitelinks and restarting wikibase"
+Step "7/8  Pulling latest repo config on new-TEST"
+
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+cd ${DST_REMOTE_DIR}
+sudo git pull --ff-only
+"@ -replace "`r`n", "`n")
+if ($LASTEXITCODE -ne 0) {
+    Die "git pull failed on new-TEST. Theme/footer changes in repo cannot be applied until new-TEST is updated."
+}
+OK "new-TEST repository updated"
+
+# ---------------------------------------------------------------------------
+# Step 8 -- Re-register new-TEST sitelinks then restart wikibase
+# ---------------------------------------------------------------------------
+Step "8/8  Re-registering new-TEST sitelinks and restarting wikibase"
 
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
 cd ${DST_REMOTE_DIR}
@@ -287,9 +325,9 @@ if ($IncludeImages) {
 }
 
 # ---------------------------------------------------------------------------
-# Step 8 -- Verify
+# Verify
 # ---------------------------------------------------------------------------
-Step "8/8  Verifying new-TEST after migration"
+Step "Verifying new-TEST after migration"
 
 Start-Sleep -Seconds 10
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" 'curl -s -o /dev/null -w "wiki:%{http_code}\n" http://127.0.0.1:8080/wiki/Main_Page'

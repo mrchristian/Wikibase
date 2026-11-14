@@ -130,6 +130,12 @@ $DST_MW_ADMIN_PASS = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo grep -E '^
 if ([string]::IsNullOrEmpty($DST_MW_ADMIN_PASS)) { Die "Could not read new-PROD MW_ADMIN_PASS." }
 OK "new-PROD MW_ADMIN_PASS resolved (will be re-applied after migration)"
 
+$DST_MW_CONF = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} sh -lc 'printenv MW_CONFIG_FILE 2>/dev/null || true'").Trim()
+if ([string]::IsNullOrEmpty($DST_MW_CONF)) {
+    $DST_MW_CONF = "/var/www/html/extensions/WikibaseSuite/config/Settings.php"
+}
+OK "new-PROD maintenance config resolved: $DST_MW_CONF"
+
 # ---------------------------------------------------------------------------
 # Step 1 -- Dump new-TEST database inside the container
 # ---------------------------------------------------------------------------
@@ -199,11 +205,29 @@ if ($LASTEXITCODE -ne 0) {
 # ---------------------------------------------------------------------------
 Step "5/8  Running MediaWiki update on new-PROD"
 
-ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php update --conf /config/LocalSettings.php --quick"
+$dstWgServer = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} printenv MW_WG_SERVER 2>/dev/null || true").Trim()
+if ([string]::IsNullOrEmpty($dstWgServer)) {
+    Write-Host "[WARN] MW_WG_SERVER is missing in new-PROD wikibase container; reapplying compose environment..." -ForegroundColor Yellow
+
+    ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+cd ${DST_REMOTE_DIR}
+sudo $DST_COMPOSE up -d wikibase wikibase-sitelinks-init
+"@ -replace "`r`n", "`n")
+    if ($LASTEXITCODE -ne 0) { Die "Failed to re-apply docker compose services on new-PROD." }
+
+    $dstWgServer = (ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} printenv MW_WG_SERVER 2>/dev/null || true").Trim()
+    if ([string]::IsNullOrEmpty($dstWgServer)) {
+        Die "MW_WG_SERVER is still missing on new-PROD after compose refresh. Check docker-compose.prod.yml and /opt/wikibase/.env on new-PROD."
+    }
+
+    OK "MW_WG_SERVER restored on new-PROD: $dstWgServer"
+}
+
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php update --conf '${DST_MW_CONF}' --quick"
 if ($LASTEXITCODE -ne 0) { Die "MediaWiki update on new-PROD failed." }
 OK "MediaWiki update complete"
 
-ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php rebuildrecentchanges --conf /config/LocalSettings.php"
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php rebuildrecentchanges --conf '${DST_MW_CONF}'"
 OK "recentchanges rebuilt on new-PROD"
 
 # ---------------------------------------------------------------------------
@@ -211,7 +235,7 @@ OK "recentchanges rebuilt on new-PROD"
 # ---------------------------------------------------------------------------
 Step "6/8  Resetting new-PROD admin password to its own .env value"
 
-ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php changePassword --conf /config/LocalSettings.php --user=admin --password='${DST_MW_ADMIN_PASS}'"
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "sudo docker exec ${DST_WB_CONTAINER} php /var/www/html/maintenance/run.php changePassword --conf '${DST_MW_CONF}' --user=admin --password='${DST_MW_ADMIN_PASS}'"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[WARN] changePassword on new-PROD failed (non-fatal -- check manually)." -ForegroundColor Yellow
 } else {
@@ -219,9 +243,52 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # ---------------------------------------------------------------------------
-# Step 7 -- Re-register new-PROD sitelinks then restart wikibase
+# Step 7 -- Pull latest repo config on new-PROD
 # ---------------------------------------------------------------------------
-Step "7/8  Re-registering new-PROD sitelinks and restarting wikibase"
+Step "7/9  Pulling latest repo config on new-PROD"
+
+$gitStatusOutput = @(ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "cd ${DST_REMOTE_DIR}; sudo git status --porcelain=v1")
+if ($LASTEXITCODE -ne 0) {
+    Die "Failed to inspect git status on new-PROD before pull."
+}
+
+$trackedDirty = @($gitStatusOutput | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and -not $_.StartsWith("?? ") })
+if ($trackedDirty.Count -gt 0) {
+    $isOnlySparql = ($trackedDirty.Count -eq 1 -and $trackedDirty[0] -match '^[ MARCDU]{2}\s+LocalSettings\.sparql\.php$')
+
+    if ($isOnlySparql) {
+        $backupStamp = Get-Date -Format "yyyyMMdd_HHmmss"
+        Write-Host "[WARN] new-PROD has local edit in LocalSettings.sparql.php; creating backup + stash before git pull..." -ForegroundColor Yellow
+
+        ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+cd ${DST_REMOTE_DIR}
+sudo cp LocalSettings.sparql.php LocalSettings.sparql.php.backup_${backupStamp}
+sudo git stash push -m pre_pull_localsettings_sparql_auto -- LocalSettings.sparql.php
+"@ -replace "`r`n", "`n")
+        if ($LASTEXITCODE -ne 0) {
+            Die "Failed to backup/stash LocalSettings.sparql.php on new-PROD before git pull."
+        }
+
+        OK "Backed up and stashed LocalSettings.sparql.php on new-PROD"
+    } else {
+        $dirtyList = ($trackedDirty -join "; ")
+        Die "new-PROD has tracked local changes that would block git pull: $dirtyList . Resolve/stash these changes first, then re-run."
+    }
+}
+
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+cd ${DST_REMOTE_DIR}
+sudo git pull --ff-only
+"@ -replace "`r`n", "`n")
+if ($LASTEXITCODE -ne 0) {
+    Die "git pull failed on new-PROD. Theme/footer changes in repo cannot be applied until new-PROD is updated."
+}
+OK "new-PROD repository updated"
+
+# ---------------------------------------------------------------------------
+# Step 8 -- Re-register new-PROD sitelinks then restart wikibase
+# ---------------------------------------------------------------------------
+Step "8/9  Re-registering new-PROD sitelinks and restarting wikibase"
 
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
 cd ${DST_REMOTE_DIR}
@@ -273,9 +340,9 @@ if ($IncludeImages) {
 }
 
 # ---------------------------------------------------------------------------
-# Step 8 -- Verify
+# Step 9 -- Verify
 # ---------------------------------------------------------------------------
-Step "8/8  Verifying new-PROD after migration"
+Step "9/9  Verifying new-PROD after migration"
 
 Start-Sleep -Seconds 10
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" 'curl -s -o /dev/null -w "wiki:%{http_code}\n" http://127.0.0.1:8080/wiki/Main_Page'

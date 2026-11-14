@@ -261,6 +261,35 @@ if ($LASTEXITCODE -ne 0) {
 # ---------------------------------------------------------------------------
 Step "7/8  Pulling latest repo config on new-TEST"
 
+$gitStatusOutput = @(ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" "cd ${DST_REMOTE_DIR}; sudo git status --porcelain=v1")
+if ($LASTEXITCODE -ne 0) {
+    Die "Failed to inspect git status on new-TEST before pull."
+}
+
+$trackedDirty = @($gitStatusOutput | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and -not $_.StartsWith("?? ") })
+if ($trackedDirty.Count -gt 0) {
+    $isOnlySparql = ($trackedDirty.Count -eq 1 -and $trackedDirty[0] -match '^[ MARCDU]{2}\s+LocalSettings\.sparql\.php$')
+
+    if ($isOnlySparql) {
+        $backupStamp = Get-Date -Format "yyyyMMdd_HHmmss"
+        Write-Host "[WARN] new-TEST has local edit in LocalSettings.sparql.php; creating backup + stash before git pull..." -ForegroundColor Yellow
+
+        ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+cd ${DST_REMOTE_DIR}
+sudo cp LocalSettings.sparql.php LocalSettings.sparql.php.backup_${backupStamp}
+sudo git stash push -m pre_pull_localsettings_sparql_auto -- LocalSettings.sparql.php
+"@ -replace "`r`n", "`n")
+        if ($LASTEXITCODE -ne 0) {
+            Die "Failed to backup/stash LocalSettings.sparql.php on new-TEST before git pull."
+        }
+
+        OK "Backed up and stashed LocalSettings.sparql.php on new-TEST"
+    } else {
+        $dirtyList = ($trackedDirty -join "; ")
+        Die "new-TEST has tracked local changes that would block git pull: $dirtyList . Resolve/stash these changes first, then re-run."
+    }
+}
+
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
 cd ${DST_REMOTE_DIR}
 sudo git pull --ff-only

@@ -252,11 +252,20 @@ ssh <new-prod-host>   "cd /opt/wikibase && bash scripts/deploy/deploy-prod-new.s
 # Validate the new stack side-by-side with the legacy stack.
 .\scripts\verify-env-sync.ps1
 
-# One-off data migration scripts for the new TIB rollout.
+# LOCAL -> new-DEV (current workstation state; not old DEV migration)
+.\scripts\sync\sync-local-to-newdev.ps1
+.\scripts\sync\sync-local-to-newdev-config-only.ps1
+
+# Historical one-off migration from the legacy old DEV box (kept for audit / traceability)
 .\scripts\sync\migrate-olddev-to-newdev.ps1
 .\scripts\sync\migrate-olddev-to-newdev.ps1 -DbOnly
+
+# new-DEV -> new-TEST -> new-PROD (promotion chain)
 .\scripts\sync\migrate-newdev-to-newtest.ps1
 .\scripts\sync\migrate-newtest-to-newprod.ps1
+
+# Repo-only config/CSS updates for the new TIB machines (no DB / no images).
+.\scripts\sync\migrate-newdev-to-newtest-config-only.ps1
 .\scripts\sync\migrate-newtest-to-newprod-config-only.ps1
 
 # External checks against the new tibwiki.io domains.

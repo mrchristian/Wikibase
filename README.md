@@ -128,8 +128,14 @@ bash scripts/deploy/deploy-import.sh
 
 ### 2) Promote data through the new chain
 
+> The historical `migrate-olddev-to-newdev.ps1` script is a one-off migration from the legacy old DEV box. If you are promoting the current local workstation state to new-DEV, use the LOCAL -> new-DEV scripts below instead.
+
 ```powershell
-.\scripts\sync\migrate-olddev-to-newdev.ps1
+# LOCAL -> new-DEV (current local workstation state; not old DEV migration)
+.\scripts\sync\sync-local-to-newdev.ps1
+.\scripts\sync\sync-local-to-newdev-config-only.ps1
+
+# new-DEV -> new-TEST -> new-PROD (promotion chain)
 .\scripts\sync\migrate-newdev-to-newtest.ps1
 .\scripts\sync\migrate-newtest-to-newprod.ps1
 ```

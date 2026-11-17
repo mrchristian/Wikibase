@@ -1,8 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    One-off migration: copy the old DEV database (and optionally uploads/images) into the
-    brand-new new-DEV TIB machine (climatekg01.develop.service.tib.eu).
+    Historical one-off migration: copy the old DEV database (and optionally uploads/images)
+    into the brand-new new-DEV TIB machine (climatekg01.develop.service.tib.eu).
+
+    IMPORTANT: This script is not the LOCAL -> new-DEV path. For current local workstation
+    promotion, use sync-local-to-newdev.ps1 instead.
 
 .PARAMETER DbOnly
     Skip the uploads/images sync. Use when only the database needs migrating.

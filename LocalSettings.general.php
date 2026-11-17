@@ -114,6 +114,7 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( Skin $skin, string $key, ar
 
 # Minerva hides the About footer link (duplicate of the hamburger menu entry); show it first in the footer.
 # The SkinAddFooterLinks hook cannot reorder existing items, so order is set with CSS flex.
+# Also hide mobile menu duplicates and keep custom report-header covers at their natural aspect ratio.
 $wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin ) {
 	if ( in_array( $skin->getSkinName(), [ 'minerva', 'vector-2022' ], true ) ) {
 		$out->addInlineStyle(
@@ -121,13 +122,14 @@ $wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin 
 			'#footer-places-about{display:inline-block !important;order:-1;}'
 		);
 	}
-};
 
-# Minerva (mobile) hamburger menu: hide the About and Disclaimers entries (they remain in the footer).
-$wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin ) {
 	if ( $skin->getSkinName() === 'minerva' ) {
 		$out->addInlineStyle(
-			'.menu__item--about,.menu__item--disclaimers{display:none !important;}'
+			'.menu__item--about,.menu__item--disclaimers{display:none !important;}' .
+			'.skin-minerva .rh-banner-top{display:block;}' .
+			'.skin-minerva .rh-banner-img{display:block;width:auto;min-width:0;padding:12px 12px 0;border-right:none;border-bottom:1px solid #1a2260;}' .
+			'.skin-minerva .rh-banner-img img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;}' .
+			'.skin-minerva .rh-banner-right{display:block;}'
 		);
 	}
 };

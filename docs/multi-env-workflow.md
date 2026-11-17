@@ -201,6 +201,9 @@ Use the safe local deployment helper before upgrading the Wikibase application s
 .\scripts\sync\sync-local-to-dev.ps1
 .\scripts\sync\sync-local-to-dev.ps1 -DbOnly
 
+# LOCAL -> DEV   (config/CSS only; no DB or uploads/images)
+.\scripts\sync\sync-local-to-dev-config-only.ps1
+
 # LOCAL -> TEST  (stage local content directly on TEST)
 .\scripts\sync\sync-local-to-test.ps1
 .\scripts\sync\sync-local-to-test.ps1 -DbOnly
@@ -208,6 +211,9 @@ Use the safe local deployment helper before upgrading the Wikibase application s
 # DEV -> TEST    (standard promotion)
 .\scripts\sync\sync-dev-to-test.ps1
 .\scripts\sync\sync-dev-to-test.ps1 -DbOnly
+
+# DEV -> TEST    (config/CSS only; no DB or uploads/images)
+.\scripts\sync\sync-dev-to-test-config-only.ps1
 
 # DEV -> PROD    (DB; type PROMOTE)
 .\scripts\sync\sync-dev-to-prod.ps1
@@ -219,6 +225,9 @@ Use the safe local deployment helper before upgrading the Wikibase application s
 .\scripts\sync\sync-test-to-prod.ps1
 .\scripts\sync\sync-test-to-prod.ps1 -IncludeImages
 
+# TEST -> PROD   (config/CSS only; no DB or uploads/images)
+.\scripts\sync\sync-test-to-prod-config-only.ps1
+
 # DEV -> LOCAL   (pull DEV DB down for local testing)
 .\scripts\sync\pull-from-dev.ps1
 .\scripts\sync\pull-from-dev.ps1 -IncludeImages
@@ -226,6 +235,9 @@ Use the safe local deployment helper before upgrading the Wikibase application s
 # Verify all environments are in sync with DEV
 .\scripts\verify-env-sync.ps1
 ```
+
+> Use the config-only variants only when you are intentionally avoiding database and upload changes. They are safe when the update is limited to repo-based config, PHP, CSS, or MediaWiki settings, but they do not carry over content/state from the source environment.
+
 
 ### New TIB Machines (parallel validation / staged cutover)
 
@@ -245,6 +257,7 @@ ssh <new-prod-host>   "cd /opt/wikibase && bash scripts/deploy/deploy-prod-new.s
 .\scripts\sync\migrate-olddev-to-newdev.ps1 -DbOnly
 .\scripts\sync\migrate-newdev-to-newtest.ps1
 .\scripts\sync\migrate-newtest-to-newprod.ps1
+.\scripts\sync\migrate-newtest-to-newprod-config-only.ps1
 
 # External checks against the new tibwiki.io domains.
 curl -I https://import-climatekg.tibwiki.io/wiki/Main_Page

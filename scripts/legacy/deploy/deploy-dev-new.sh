@@ -1,28 +1,28 @@
 #!/bin/bash
 # =============================================================================
-# Deploy Wikibase to the NEW TEST server (replaces the old Hetzner TEST box)
-# Server : climatekg11.test.service.tib.eu
-# Domain : test-climatekg.tibwiki.io
+# Deploy Wikibase to the NEW DEV server (replaces the old Hetzner DEV box)
+# Server : climatekg01.develop.service.tib.eu
+# Domain : dev-climatekg.tibwiki.io
 #
 # Sits behind the external TIB tibwiki.io TLS-terminating reverse proxy
 # (catch-all forward to this box on port 80) — Certbot is skipped.
 #
 # TEMPORARY wrapper used during the staged validation window. The existing
-# scripts/deploy/deploy-test.sh still targets the OLD, currently-live TEST box
-# (test-climatekg.semanticclimate.org) and is left untouched until cutover is
+# scripts/deploy/deploy-dev.sh was the old wrapper before cutover and is left
+# here for historical traceability.
 # approved — do not merge/rename these until then.
 #
 # Run from LOCAL (pipe wrapper + deploy.sh together over SSH):
-#   cat scripts/deploy/deploy-test-new.sh scripts/deploy/deploy.sh | ssh worthingtons@climatekg11.test.service.tib.eu 'sudo bash -s'
+#   cat scripts/deploy/deploy-dev-new.sh scripts/deploy/deploy.sh | ssh worthingtons@climatekg01.develop.service.tib.eu 'sudo bash -s'
 #
 # Or run directly on the server (repo already cloned):
-#   cd /opt/wikibase && sudo bash scripts/deploy/deploy-test-new.sh
+#   cd /opt/wikibase && sudo bash scripts/deploy/deploy-dev-new.sh
 # =============================================================================
 
-export WIKIBASE_DOMAIN="test-climatekg.tibwiki.io"
-export WIKIBASE_ENV="test"
-export COMPOSE_FILE="docker-compose.test.yml"
-export ENV_TEMPLATE=".env.test.template"
+export WIKIBASE_DOMAIN="dev-climatekg.tibwiki.io"
+export WIKIBASE_ENV="dev"
+export COMPOSE_FILE="docker-compose.dev.yml"
+export ENV_TEMPLATE=".env.dev.template"
 export EXTERNAL_TLS_PROXY="true"
 export BASIC_AUTH_ENABLED="true"
 export BASIC_AUTH_USER="ckg"

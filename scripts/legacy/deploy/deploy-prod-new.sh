@@ -8,8 +8,8 @@
 # (catch-all forward to this box on port 80) — Certbot is skipped.
 #
 # TEMPORARY wrapper used during the staged validation window. The existing
-# scripts/deploy/deploy-prod.sh still targets the OLD, currently-live PROD box
-# (prod-climatekg.semanticclimate.org) and is left untouched until cutover is
+# scripts/deploy/deploy-prod.sh was the old wrapper before cutover and is left
+# here for historical traceability.
 # approved — do not merge/rename these until then.
 #
 # Run from LOCAL (pipe wrapper + deploy.sh together over SSH):

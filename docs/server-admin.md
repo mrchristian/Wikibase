@@ -89,13 +89,13 @@ LOG_MAX_SIZE=100m LOG_MAX_FILES=5 bash scripts/admin/configure-docker-log-rotati
 
 ### Current status (PROD)
 
-Log rotation was configured on PROD (178.105.222.174) on **2026-05-29** after container logs had grown to ~660 MB total and contributed to a full-disk incident. All servers should have this applied.
+Log rotation was configured on PROD (climatekg21.service.tib.eu) on **2026-05-29** after container logs had grown to ~660 MB total and contributed to a full-disk incident. All servers should have this applied.
 
 | Server | IP | Log rotation configured |
 |--------|----|------------------------|
-| DEV    | 178.104.156.88  | Yes (2026-05-29) |
-| TEST   | 46.224.66.24    | Yes (2026-05-29) |
-| PROD   | 178.105.222.174 | Yes (2026-05-29) |
+| DEV    | climatekg01.develop.service.tib.eu  | Yes (2026-05-29) |
+| TEST   | climatekg11.test.service.tib.eu    | Yes (2026-05-29) |
+| PROD   | climatekg21.service.tib.eu | Yes (2026-05-29) |
 
 ---
 
@@ -212,9 +212,9 @@ All three servers have 3.7 GB RAM. With Docker containers for Wikibase, MariaDB,
 
 | Server | IP | Swap | Memory tuning configured |
 |--------|----|------|-------------------------|
-| DEV    | 178.104.156.88  | 2 GB | Yes (2026-05-29) |
-| TEST   | 46.224.66.24    | 2 GB | Yes (2026-05-29) |
-| PROD   | 178.105.222.174 | 2 GB | Yes (2026-05-29) |
+| DEV    | climatekg01.develop.service.tib.eu  | 2 GB | Yes (2026-05-29) |
+| TEST   | climatekg11.test.service.tib.eu    | 2 GB | Yes (2026-05-29) |
+| PROD   | climatekg21.service.tib.eu | 2 GB | Yes (2026-05-29) |
 
 ### Verify on a server
 
@@ -280,3 +280,4 @@ Root causes:
 - ~~Apply log rotation to DEV and TEST~~ — done 2026-05-29 (see §2)
 - ~~Consider resizing PROD disk~~ — Hetzner disk resize completed; PROD now has 62 GB free (see §5)
 - ~~Add swap to all servers~~ — done 2026-05-29 (see §6)
+

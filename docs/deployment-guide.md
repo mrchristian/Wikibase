@@ -29,7 +29,7 @@ environment:
 ```
 
 ## 3. Sitelink Repo Connection
-In [LocalSettings.sitelinks.php](LocalSettings.sitelinks.php), the connection settings use `$wgServer`. While this is dynamic, you must ensure that if you are using a reverse proxy (like Nginx on the Hetzner VM), MediaWiki is aware of the `https` termination.
+In [LocalSettings.sitelinks.php](../LocalSettings.sitelinks.php), the connection settings use `$wgServer`. While this is dynamic, you must ensure that if you are using a reverse proxy (like Nginx on the Hetzner VM), MediaWiki is aware of the `https` termination.
 
 If `repoUrl` is explicitly set to `localhost` anywhere, it must be changed:
 ```php

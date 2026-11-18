@@ -52,9 +52,9 @@ The `wikibase-sitelinks-init` restart triggered by `up -d` runs the migration au
 | Env   | Domain                                   | Sites XML file       | Compose override            |
 |-------|------------------------------------------|---------------------|-----------------------------|
 | LOCAL | localhost:8080                           | `sites.xml`          | `docker-compose.override.yml` |
-| DEV   | dev-climatekg.semanticclimate.org        | `sites.dev.xml`      | `docker-compose.dev.yml`    |
-| TEST  | test-climatekg.semanticclimate.org       | `sites.test.xml`     | `docker-compose.test.yml`   |
-| PROD  | prod-climatekg.semanticclimate.org       | `sites.prod.xml`     | `docker-compose.prod.yml`   |
+| DEV   | dev-climatekg.tibwiki.io        | `sites.dev.xml`      | `docker-compose.dev.yml`    |
+| TEST  | test-climatekg.tibwiki.io       | `sites.test.xml`     | `docker-compose.test.yml`   |
+| PROD  | climatekg.tibwiki.io       | `sites.prod.xml`     | `docker-compose.prod.yml`   |
 
 ---
 
@@ -85,9 +85,9 @@ Each environment has a `sites.<env>.xml` file. The `globalid`, `group`, and `loc
     <globalid>climatekg-wiki</globalid>
     <group>climatekg-wiki</group>
     <localid type="interwiki">climatekg-wiki</localid>
-    <path type="link">https://dev-climatekg.semanticclimate.org/wiki/$1</path>
-    <path type="page_path">https://dev-climatekg.semanticclimate.org/wiki/$1</path>
-    <path type="file_path">https://dev-climatekg.semanticclimate.org/w/$1</path>
+    <path type="link">https://dev-climatekg.tibwiki.io/wiki/$1</path>
+    <path type="page_path">https://dev-climatekg.tibwiki.io/wiki/$1</path>
+    <path type="file_path">https://dev-climatekg.tibwiki.io/w/$1</path>
   </site>
 </sites>
 ```
@@ -228,9 +228,9 @@ SET
     END,
     site_domain = CASE
         WHEN site_data LIKE '%localhost:8080%' THEN 'localhost'
-        WHEN site_data LIKE '%dev-climatekg.semanticclimate.org%' THEN 'dev-climatekg.semanticclimate.org'
-        WHEN site_data LIKE '%test-climatekg.semanticclimate.org%' THEN 'test-climatekg.semanticclimate.org'
-        WHEN site_data LIKE '%prod-climatekg.semanticclimate.org%' THEN 'prod-climatekg.semanticclimate.org'
+        WHEN site_data LIKE '%dev-climatekg.tibwiki.io%' THEN 'dev-climatekg.tibwiki.io'
+        WHEN site_data LIKE '%test-climatekg.tibwiki.io%' THEN 'test-climatekg.tibwiki.io'
+        WHEN site_data LIKE '%climatekg.tibwiki.io%' THEN 'climatekg.tibwiki.io'
         ELSE site_domain
     END
 WHERE site_global_key = 'climatekg-wiki';
@@ -522,4 +522,5 @@ The sync scripts automatically restart `wikibase-sitelinks-init`, which runs the
 3. Update `WikibaseSitelinksMessages.php` with new message keys
 4. Add deletion logic to `init-sitelinks.sh` for old group name
 5. Test on LOCAL before rolling out to other environments
+
 

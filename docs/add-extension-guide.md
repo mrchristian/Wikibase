@@ -101,7 +101,7 @@ volumes:
 ### Upload files to the server
 
 ```bash
-scp LocalSettings.<extensionname>.php docker-compose.prod.yml root@178.104.156.88:/opt/wikibase/
+scp LocalSettings.<extensionname>.php docker-compose.prod.yml root@climatekg01.develop.service.tib.eu:/opt/wikibase/
 ```
 
 > **Note:** Windows PowerShell's `scp` will prompt for your SSH key passphrase each time unless the SSH agent is running. Wait for the transfer to complete before closing the terminal — a timed-out SCP will silently produce no file on the server.
@@ -111,7 +111,7 @@ scp LocalSettings.<extensionname>.php docker-compose.prod.yml root@178.104.156.8
 A plain `up -d` will not always recreate the container when only volume mounts change. Use `--force-recreate`:
 
 ```bash
-ssh root@178.104.156.88 "cd /opt/wikibase && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate --no-deps wikibase"
+ssh root@climatekg01.develop.service.tib.eu "cd /opt/wikibase && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate --no-deps wikibase"
 ```
 
 `--no-deps` ensures MariaDB and WDQS are not restarted unnecessarily.
@@ -121,13 +121,13 @@ ssh root@178.104.156.88 "cd /opt/wikibase && docker compose -f docker-compose.ym
 ```bash
 python3 -c "
 import urllib.request, json
-r = urllib.request.urlopen('https://dev-climatekg.semanticclimate.org/w/api.php?action=query&meta=siteinfo&siprop=extensions&format=json', timeout=15)
+r = urllib.request.urlopen('https://dev-climatekg.tibwiki.io/w/api.php?action=query&meta=siteinfo&siprop=extensions&format=json', timeout=15)
 exts = [e['name'] for e in json.load(r)['query']['extensions']]
 print('Loaded:', '<ExtensionName>' in exts)
 "
 ```
 
-Or browse to [https://dev-climatekg.semanticclimate.org/wiki/Special:Version](https://dev-climatekg.semanticclimate.org/wiki/Special:Version).
+Or browse to [https://dev-climatekg.tibwiki.io/wiki/Special:Version](https://dev-climatekg.tibwiki.io/wiki/Special:Version).
 
 ---
 
@@ -161,3 +161,4 @@ docker exec wikibase ls /var/www/html/LocalSettings.d/
 | ParserFunctions | `LocalSettings.parserfunctions.php` | Bundled; string functions enabled |
 | SPARQL | via Composer in `Dockerfile.wikibase` | professional-wiki/sparql |
 | Sitelinks | `LocalSettings.sitelinks.php` | Custom WikibaseSitelinks setup |
+

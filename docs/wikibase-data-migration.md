@@ -12,7 +12,7 @@ The project uses two Python scripts to manage Wikibase data across three environ
 |---|---|
 | Source (external) | `https://wikibase.runstop.uk` |
 | Local dev | `http://localhost:8080` |
-| Production | `https://dev-climatekg.semanticclimate.org` |
+| Production | `https://dev-climatekg.tibwiki.io` |
 
 **Script 1 — `migrate_wikibase.py`**: Pulls data from the external source into localhost (one-time migration).
 
@@ -57,7 +57,7 @@ python scripts/sync/migrate_wikibase.py
 
 ## Script 2: Push from Localhost to Production
 
-**File**: `scripts/sync/push_to_production.py`
+**File**: `scripts/legacy/sync/push_to_production.py`
 
 Syncs the current state of localhost (P1–P12, Q1–Q192) up to the production Wikibase. Safe to re-run at any time — it upserts rather than blindly creating, so it handles both first-time pushes and subsequent updates.
 
@@ -73,7 +73,7 @@ Syncs the current state of localhost (P1–P12, Q1–Q192) up to the production 
 
 ```powershell
 & .venv\Scripts\Activate.ps1
-python scripts/sync/push_to_production.py
+python scripts/legacy/sync/push_to_production.py
 ```
 
 ### Example output
@@ -129,8 +129,10 @@ The `wbeditentity` API with `clear=1` wipes the entire entity before applying th
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `Login failed` | Wrong credentials or production unreachable | Check `USERNAME`/`PASSWORD` in script; verify `https://dev-climatekg.semanticclimate.org` is up |
+| `Login failed` | Wrong credentials or production unreachable | Check `USERNAME`/`PASSWORD` in script; verify `https://dev-climatekg.tibwiki.io` is up |
 | Duplicate statements on production | Step 3 ran without `clear=1` | Re-run `push_to_production.py` — the current version uses `clear=1` and will deduplicate |
 | Missing labels/descriptions on production | Old version of script used `clear=1` without including labels | Re-run current `push_to_production.py` |
 | `entity not found` errors during migration | Items referenced in statements didn't exist yet | The two-pass approach in both scripts prevents this; if you see it, ensure step 2 completed fully before step 3 |
 | Property/item count mismatch | Source has more entities than the script's range | Extend `PROP_IDS`/`ITEM_IDS` in the script to cover the new range |
+
+

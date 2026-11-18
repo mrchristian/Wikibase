@@ -16,7 +16,7 @@ This guide documents the workflow for updating the **P5 (Wiki URL)** property on
 
 ### What is P5?
 
-`P5` is the **Wiki URL** property — it stores the MediaWiki page URL for a Wikibase item. For Chapter items this should point to the corresponding IPCC page on the ClimateKG wiki (e.g. `https://dev-climatekg.semanticclimate.org/wiki/IPCC:AR6/WGII/Chapter-1`).
+`P5` is the **Wiki URL** property — it stores the MediaWiki page URL for a Wikibase item. For Chapter items this should point to the corresponding IPCC page on the ClimateKG wiki (e.g. `https://dev-climatekg.tibwiki.io/wiki/IPCC:AR6/WGII/Chapter-1`).
 
 ### Why run this update?
 
@@ -47,7 +47,7 @@ There are **88 Chapter items** (Q6), all of which have a `climatekg-wiki` siteli
 **Flags:**
 ```
 --env   local | dev | newdev | test | prod    (default: local)
-        dev    = OLD DEV  (dev-climatekg.semanticclimate.org)
+        dev    = OLD DEV  (dev-climatekg.tibwiki.io)
         newdev = NEW TIB DEV  (dev-climatekg.tibwiki.io; uses DEV_MW_ADMIN_PASS)
 --dry-run                            List planned changes without writing anything
 ```
@@ -82,7 +82,7 @@ This is the one-time workflow to apply the update to all four environments. Afte
 ### Step 1 — Pull fresh DEV data to LOCAL
 
 ```powershell
-.\scripts\sync\pull-from-dev.ps1
+.\scripts\legacy\sync\pull-from-dev.ps1
 ```
 
 > Takes 30–45 minutes (DB is 800 MB+). No progress output during the dump/transfer steps — just wait.
@@ -143,7 +143,7 @@ LOCAL is now CLEAN with the P5 updates committed as the new base.
 ### Step 7 — Push LOCAL → DEV
 
 ```powershell
-.\scripts\sync\sync-local-to-dev.ps1 -DbOnly
+.\scripts\legacy\sync\sync-local-to-dev.ps1 -DbOnly
 ```
 
 Type `PROMOTE` at the confirmation prompt.
@@ -160,14 +160,14 @@ Run locally, pointing at the DEV API:
 python scripts/update-chapter-wiki-urls.py --env dev
 ```
 
-This rewrites the P5 URLs using the DEV base domain (`https://dev-climatekg.semanticclimate.org`).
+This rewrites the P5 URLs using the DEV base domain (`https://dev-climatekg.tibwiki.io`).
 
 ---
 
 ### Step 9 — Promote DEV → TEST
 
 ```powershell
-.\scripts\sync\sync-dev-to-test.ps1
+.\scripts\legacy\sync\sync-dev-to-test.ps1
 ```
 
 Then apply P5 updates for the TEST domain:
@@ -181,7 +181,7 @@ python scripts/update-chapter-wiki-urls.py --env test
 ### Step 10 — Promote TEST → PROD
 
 ```powershell
-.\scripts\sync\sync-dev-to-prod.ps1
+.\scripts\legacy\sync\sync-dev-to-prod.ps1
 ```
 
 Then apply P5 updates for the PROD domain:
@@ -239,9 +239,9 @@ python scripts/_gen_verification_csv.py
 | Environment | Password variable    | Basic Auth variables (Nginx wall)         | API endpoint                                           |
 |-------------|---------------------|--------------------------------------------|--------------------------------------------------------|
 | LOCAL       | `WB_PASSWORD`        | (none — not protected)                     | `http://localhost:8080/w/api.php`                      |
-| DEV         | `DEV_MW_ADMIN_PASS`  | `WEB_BASIC_AUTH_USER` / `WEB_BASIC_AUTH_PASS` (or `DEV_BASIC_AUTH_USER`/`PASS`)  | `https://dev-climatekg.semanticclimate.org/w/api.php`  |
-| TEST        | `TEST_MW_ADMIN_PASS` | `WEB_BASIC_AUTH_USER` / `WEB_BASIC_AUTH_PASS` (or `TEST_BASIC_AUTH_USER`/`PASS`) | `https://test-climatekg.semanticclimate.org/w/api.php` |
-| PROD        | `PROD_MW_ADMIN_PASS` | `WEB_BASIC_AUTH_USER` / `WEB_BASIC_AUTH_PASS` (or `PROD_BASIC_AUTH_USER`/`PASS`) | `https://prod-climatekg.semanticclimate.org/w/api.php` |
+| DEV         | `DEV_MW_ADMIN_PASS`  | `WEB_BASIC_AUTH_USER` / `WEB_BASIC_AUTH_PASS` (or `DEV_BASIC_AUTH_USER`/`PASS`)  | `https://dev-climatekg.tibwiki.io/w/api.php`  |
+| TEST        | `TEST_MW_ADMIN_PASS` | `WEB_BASIC_AUTH_USER` / `WEB_BASIC_AUTH_PASS` (or `TEST_BASIC_AUTH_USER`/`PASS`) | `https://test-climatekg.tibwiki.io/w/api.php` |
+| PROD        | `PROD_MW_ADMIN_PASS` | `WEB_BASIC_AUTH_USER` / `WEB_BASIC_AUTH_PASS` (or `PROD_BASIC_AUTH_USER`/`PASS`) | `https://climatekg.tibwiki.io/w/api.php` |
 
 All variables are read from `C:\Wikibase\.env`.
 
@@ -253,3 +253,5 @@ All variables are read from `C:\Wikibase\.env`.
 - Sitelinks setup: [`docs/sitelinks-implementation.md`](sitelinks-implementation.md)
 - Sync workflow: [`docs/multi-env-workflow.md`](multi-env-workflow.md) §4
 - Experimental workflow: [`docs/multi-env-workflow.md`](multi-env-workflow.md) §11
+
+

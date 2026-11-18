@@ -61,7 +61,7 @@ Before doing any work the script verifies:
 - `C:\Wikibase\backups\` exists (creates it if not)
 - `docker`, `ssh`, and `scp` are on PATH
 - The SSH sync key exists at the expected path
-- SSH connectivity to `178.104.156.88` succeeds without a passphrase
+- SSH connectivity to `climatekg01.develop.service.tib.eu` succeeds without a passphrase
 
 ### Step 1 — Dump production database (inside container)
 
@@ -71,7 +71,7 @@ mysqldump --result-file=/tmp/<dump>.sql
 
 `mysqldump` writes the SQL file **directly to disk inside the production MariaDB container** using `--result-file`. This bypasses all shell redirection — no SSH pipe, no PowerShell stream — so the file is written as clean UTF-8 with no BOM.
 
-> **Why not just redirect with `>`?** PowerShell 5.1 writes redirected output as UTF-16LE (with BOM). MariaDB expects UTF-8, so the import would fail with character set errors. See [backups/mariadb-backup-powershell-encoding-notes.md](../backups/mariadb-backup-powershell-encoding-notes.md) for full details.
+> **Why not just redirect with `>`?** PowerShell 5.1 writes redirected output as UTF-16LE (with BOM). MariaDB expects UTF-8, so the import would fail with character set errors.
 
 Flags used:
 
@@ -94,7 +94,7 @@ The SQL file is copied from the MariaDB container filesystem to the production h
 ### Step 3 — Download dump to local machine
 
 ```
-scp root@178.104.156.88:/tmp/<dump>.sql C:\Wikibase\backups\<dump>.sql
+scp root@climatekg01.develop.service.tib.eu:/tmp/<dump>.sql C:\Wikibase\backups\<dump>.sql
 ```
 
 SCP transfers bytes unchanged — no encoding transformation. The script then:
@@ -120,7 +120,7 @@ MySQL reads the SQL file from the container's own filesystem — no Windows stre
 
 ### Step 6 — Clear stale cache tables
 
-The production dump contains `objectcache` and `l10n_cache` rows generated with the production URL (`https://dev-climatekg.semanticclimate.org`). If not cleared, MediaWiki will serve pages with broken production URLs on localhost.
+The production dump contains `objectcache` and `l10n_cache` rows generated with the production URL (`https://dev-climatekg.tibwiki.io`). If not cleared, MediaWiki will serve pages with broken production URLs on localhost.
 
 ```sql
 TRUNCATE TABLE objectcache;
@@ -134,7 +134,7 @@ After truncation the script runs two MediaWiki maintenance tasks:
 
 ### Step 6b — Re-register localhost sitelinks
 
-The imported production database contains sitelink registrations pointing to `https://dev-climatekg.semanticclimate.org`. These must be replaced with localhost URLs so Wikibase item sitelinks work locally.
+The imported production database contains sitelink registrations pointing to `https://dev-climatekg.tibwiki.io`. These must be replaced with localhost URLs so Wikibase item sitelinks work locally.
 
 The `wikibase-sitelinks-init` container is restarted; it runs `init-sitelinks.sh` which imports `sites.xml` (containing `localhost:8080` paths). The script waits 15 seconds for the init container to finish.
 
@@ -192,7 +192,7 @@ The SQL dump is kept in `C:\Wikibase\backups\` as a local record. It can be dele
 If images are missing (files uploaded to production are not visible locally), run:
 
 ```powershell
-.\scripts\sync\pull-images-from-production.ps1
+.\scripts\legacy\sync\pull-images-from-production.ps1
 ```
 
 See [pull-images-guide.md](pull-images-guide.md) for details.
@@ -212,7 +212,7 @@ The production `mysqldump` failed silently. Common causes:
 Re-check credentials and container health on production:
 
 ```bash
-ssh root@178.104.156.88 "docker ps | grep wikibase-mariadb"
+ssh root@climatekg01.develop.service.tib.eu "docker ps | grep wikibase-mariadb"
 ```
 
 ### Pages show production URLs after import
@@ -234,7 +234,7 @@ Start-Sleep -Seconds 20
 docker compose restart wikibase
 ```
 
-### "Cannot SSH to root@178.104.156.88"
+### "Cannot SSH to root@climatekg01.develop.service.tib.eu"
 
 The SSH agent may not have the sync key loaded, or the key's public half is not in `authorized_keys` on the server. See [sync-guide.md](sync-guide.md) for the full SSH setup procedure.
 
@@ -245,11 +245,14 @@ The SSH agent may not have the sync key loaded, or the key's public half is not 
 | Script | What it syncs |
 |---|---|
 | `scripts/sync/pull-from-production.ps1` | Full MariaDB database (all wiki content, items, properties, user accounts) |
-| `scripts/sync/pull-images-from-production.ps1` | MediaWiki image files (the `wikibase_images` Docker volume) |
+| `scripts/legacy/sync/pull-images-from-production.ps1` | MediaWiki image files (the `wikibase_images` Docker volume) |
 
 For a fully up-to-date local environment matching production, run both scripts in order:
 
 ```powershell
 .\scripts\sync\pull-from-production.ps1
-.\scripts\sync\pull-images-from-production.ps1
+.\scripts\legacy\sync\pull-images-from-production.ps1
 ```
+
+
+

@@ -13,7 +13,7 @@
 > | `docs/p5-url-update-guide.md` | P5 (Wiki URL) update — applying canonical URLs to Chapter items across all environments |
 > | `scripts/deploy/switch-git-remote.sh` | Points a server clone's `origin` at TIB GitLab — see §3 |
 > | `docs/temporary-web-password-protection.md` | Temporary web access gate (Basic Auth) for DEV/TEST/PROD, including rollback |
-> | Sync scripts — see §4 | [`sync-local-to-dev.ps1`](../scripts/sync/sync-local-to-dev.ps1) · [`sync-local-to-test.ps1`](../scripts/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/sync/sync-dev-to-prod.ps1) · [`sync-test-to-prod.ps1`](../scripts/sync/sync-test-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/sync/pull-from-dev.ps1) |
+> | Sync scripts — see §4 | [`sync-local-to-dev.ps1`](../scripts/legacy/sync/sync-local-to-dev.ps1) · [`sync-local-to-test.ps1`](../scripts/legacy/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/legacy/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/legacy/sync/sync-dev-to-prod.ps1) · [`sync-test-to-prod.ps1`](../scripts/legacy/sync/sync-test-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/legacy/sync/pull-from-dev.ps1) |
 > | Experimental workflow — see §11 | [`experimental-import-workflow.ps1`](../scripts/experimental-import-workflow.ps1) |
 > | Backup scripts — see §12 | [`backup-local-db.ps1`](../scripts/backup/backup-local-db.ps1) |
 > | Verification script — see §10 | [`verify-env-sync.ps1`](../scripts/verify-env-sync.ps1) |
@@ -198,39 +198,39 @@ Use the safe local deployment helper before upgrading the Wikibase application s
 
 ```powershell
 # LOCAL -> DEV   (promote local content; DEV is DB source of truth; type PROMOTE)
-.\scripts\sync\sync-local-to-dev.ps1
-.\scripts\sync\sync-local-to-dev.ps1 -DbOnly
+.\scripts\legacy\sync\sync-local-to-dev.ps1
+.\scripts\legacy\sync\sync-local-to-dev.ps1 -DbOnly
 
 # LOCAL -> DEV   (config/CSS only; no DB or uploads/images)
-.\scripts\sync\sync-local-to-dev-config-only.ps1
+.\scripts\legacy\sync\sync-local-to-dev-config-only.ps1
 
 # LOCAL -> TEST  (stage local content directly on TEST)
-.\scripts\sync\sync-local-to-test.ps1
-.\scripts\sync\sync-local-to-test.ps1 -DbOnly
+.\scripts\legacy\sync\sync-local-to-test.ps1
+.\scripts\legacy\sync\sync-local-to-test.ps1 -DbOnly
 
 # DEV -> TEST    (standard promotion)
-.\scripts\sync\sync-dev-to-test.ps1
-.\scripts\sync\sync-dev-to-test.ps1 -DbOnly
+.\scripts\legacy\sync\sync-dev-to-test.ps1
+.\scripts\legacy\sync\sync-dev-to-test.ps1 -DbOnly
 
 # DEV -> TEST    (config/CSS only; no DB or uploads/images)
-.\scripts\sync\sync-dev-to-test-config-only.ps1
+.\scripts\legacy\sync\sync-dev-to-test-config-only.ps1
 
 # DEV -> PROD    (DB; type PROMOTE)
-.\scripts\sync\sync-dev-to-prod.ps1
+.\scripts\legacy\sync\sync-dev-to-prod.ps1
 
 # DEV -> PROD    (uploads/images only; type PROMOTE)
-.\scripts\sync\sync-dev-to-prod-files.ps1
+.\scripts\legacy\sync\sync-dev-to-prod-files.ps1
 
 # TEST -> PROD   (DB; type PROMOTE)
-.\scripts\sync\sync-test-to-prod.ps1
-.\scripts\sync\sync-test-to-prod.ps1 -IncludeImages
+.\scripts\legacy\sync\sync-test-to-prod.ps1
+.\scripts\legacy\sync\sync-test-to-prod.ps1 -IncludeImages
 
 # TEST -> PROD   (config/CSS only; no DB or uploads/images)
-.\scripts\sync\sync-test-to-prod-config-only.ps1
+.\scripts\legacy\sync\sync-test-to-prod-config-only.ps1
 
 # DEV -> LOCAL   (pull DEV DB down for local testing)
-.\scripts\sync\pull-from-dev.ps1
-.\scripts\sync\pull-from-dev.ps1 -IncludeImages
+.\scripts\legacy\sync\pull-from-dev.ps1
+.\scripts\legacy\sync\pull-from-dev.ps1 -IncludeImages
 
 # Verify all environments are in sync with DEV
 .\scripts\verify-env-sync.ps1
@@ -257,8 +257,8 @@ ssh <new-prod-host>   "cd /opt/wikibase && bash scripts/deploy/deploy-prod-new.s
 .\scripts\sync\sync-local-to-newdev-config-only.ps1
 
 # Historical one-off migration from the legacy old DEV box (kept for audit / traceability)
-.\scripts\sync\migrate-olddev-to-newdev.ps1
-.\scripts\sync\migrate-olddev-to-newdev.ps1 -DbOnly
+.\scripts\legacy\sync\migrate-olddev-to-newdev.ps1
+.\scripts\legacy\sync\migrate-olddev-to-newdev.ps1 -DbOnly
 
 # new-DEV -> new-TEST -> new-PROD (promotion chain)
 .\scripts\sync\migrate-newdev-to-newtest.ps1
@@ -332,9 +332,9 @@ python scripts\update-chapter-wiki-urls.py --env prod
 | Env   | Server IP        | Domain                                   | Purpose                                      |
 |-------|-----------------|------------------------------------------|----------------------------------------------|
 | LOCAL | workstation     | localhost:8080                           | Config development; experimental data imports (with snapshot/rollback) |
-| DEV   | 178.104.156.88  | dev-climatekg.semanticclimate.org        | Live content editing; source of truth for DB |
-| TEST  | 46.224.66.24    | test-climatekg.semanticclimate.org       | Staging; validating DB + code before PROD    |
-| PROD  | 178.105.222.174 | prod-climatekg.semanticclimate.org       | Public production instance                   |
+| DEV   | climatekg01.develop.service.tib.eu | dev-climatekg.tibwiki.io        | Live content editing; source of truth for DB |
+| TEST  | climatekg11.test.service.tib.eu    | test-climatekg.tibwiki.io       | Staging; validating DB + code before PROD    |
+| PROD  | climatekg21.service.tib.eu         | climatekg.tibwiki.io            | Public production instance                   |
 
 ### Port Configuration
 
@@ -350,9 +350,9 @@ python scripts\update-chapter-wiki-urls.py --env prod
 - SPARQL: http://localhost:9999
 
 **Remote URLs (example for DEV):**
-- Wiki: https://dev-climatekg.semanticclimate.org
-- Query UI: https://dev-climatekg.semanticclimate.org/query/
-- SPARQL: https://dev-climatekg.semanticclimate.org/query/proxy/sparql
+- Wiki: https://dev-climatekg.tibwiki.io
+- Query UI: https://dev-climatekg.tibwiki.io/query/
+- SPARQL: https://dev-climatekg.tibwiki.io/query/proxy/sparql
 
 ---
 
@@ -403,7 +403,7 @@ sudo bash scripts/deploy/switch-git-remote.sh <url>  # or an HTTPS URL carrying 
 - It verifies read access before changing anything, keeps the old remote as `github`, sets the upstream, and does **not** pull.
 - `scripts/deploy/deploy.sh` now defaults `REPO_URL` to the TIB SSH URL (override with `REPO_URL=...`). A fresh box needs the deploy key before its first clone.
 
-> The OLD Hetzner servers (semanticclimate.org) are still cloned from GitHub and keep pulling from GitHub until they are retired.
+> Legacy tibwiki.io servers are retired from active operations. Use only tibwiki.io targets.
 
 ---
 
@@ -422,12 +422,12 @@ DEV    →  TEST  →  PROD  (standard promotion path)
 
 ```powershell
 # Full sync (DB + images + git pull + container restart):
-.\scripts\sync\sync-local-to-dev.ps1
+.\scripts\legacy\sync\sync-local-to-dev.ps1
 
 # DB + git pull + restart only (skip images — faster when only data changed):
-.\scripts\sync\sync-local-to-dev.ps1 -DbOnly
+.\scripts\legacy\sync\sync-local-to-dev.ps1 -DbOnly
 ```
-> Script: [scripts/sync/sync-local-to-dev.ps1](../scripts/sync/sync-local-to-dev.ps1)
+> Script: [scripts/legacy/sync/sync-local-to-dev.ps1](../scripts/legacy/sync/sync-local-to-dev.ps1)
 > **Note**: requires typing `PROMOTE` at the confirmation prompt — DEV is the DB source of truth.
 
 Required entries in `C:\Wikibase\.env`:
@@ -440,12 +440,12 @@ DEV_MW_ADMIN_PASS=<dev-mediawiki-admin-password>
 
 ```powershell
 # Full sync (DB + images + git pull + container restart):
-.\scripts\sync\sync-local-to-test.ps1
+.\scripts\legacy\sync\sync-local-to-test.ps1
 
 # DB + git pull + restart only (skip images):
-.\scripts\sync\sync-local-to-test.ps1 -DbOnly
+.\scripts\legacy\sync\sync-local-to-test.ps1 -DbOnly
 ```
-> Script: [scripts/sync/sync-local-to-test.ps1](../scripts/sync/sync-local-to-test.ps1)
+> Script: [scripts/legacy/sync/sync-local-to-test.ps1](../scripts/legacy/sync/sync-local-to-test.ps1)
 
 Covers: database dump (395 MB, `--result-file` pattern), uploads/images (unless `-DbOnly`), `git pull` of LocalSettings on TEST, Admin password reset to `TEST_MW_ADMIN_PASS`, cache flush, `run.php update`, container restart.
 
@@ -459,19 +459,19 @@ TEST_MW_ADMIN_PASS=<test-mediawiki-admin-password>
 
 ```powershell
 # Full sync (DB + images)
-.\scripts\sync\sync-dev-to-test.ps1
+.\scripts\legacy\sync\sync-dev-to-test.ps1
 
 # DB only (skip uploads/images sync)
-.\scripts\sync\sync-dev-to-test.ps1 -DbOnly
+.\scripts\legacy\sync\sync-dev-to-test.ps1 -DbOnly
 ```
-> Script: [scripts/sync/sync-dev-to-test.ps1](../scripts/sync/sync-dev-to-test.ps1)
+> Script: [scripts/legacy/sync/sync-dev-to-test.ps1](../scripts/legacy/sync/sync-dev-to-test.ps1)
 
 ### DEV → PROD  (DB)
 
 ```powershell
-.\scripts\sync\sync-dev-to-prod.ps1
+.\scripts\legacy\sync\sync-dev-to-prod.ps1
 ```
-> Script: [scripts/sync/sync-dev-to-prod.ps1](../scripts/sync/sync-dev-to-prod.ps1)
+> Script: [scripts/legacy/sync/sync-dev-to-prod.ps1](../scripts/legacy/sync/sync-dev-to-prod.ps1)
 > **Note**: requires typing `PROMOTE` at the confirmation prompt to prevent accidental overwrites.
 
 ### TEST → PROD  (DB)
@@ -480,12 +480,12 @@ TEST_MW_ADMIN_PASS=<test-mediawiki-admin-password>
 
 ```powershell
 # DB only
-.\scripts\sync\sync-test-to-prod.ps1
+.\scripts\legacy\sync\sync-test-to-prod.ps1
 
 # DB + uploaded images (wikibase_images volume)
-.\scripts\sync\sync-test-to-prod.ps1 -IncludeImages
+.\scripts\legacy\sync\sync-test-to-prod.ps1 -IncludeImages
 ```
-> Script: [scripts/sync/sync-test-to-prod.ps1](../scripts/sync/sync-test-to-prod.ps1)
+> Script: [scripts/legacy/sync/sync-test-to-prod.ps1](../scripts/legacy/sync/sync-test-to-prod.ps1)
 > **Note**: requires typing `PROMOTE` at the confirmation prompt to prevent accidental overwrites.
 > `-IncludeImages` tars `/var/www/html/images` (excluding `thumb/`) from the TEST container,
 > stages it via this Windows machine, copies it into the PROD container and extracts it,
@@ -501,21 +501,21 @@ PROD_MW_ADMIN_PASS=<prod-mediawiki-admin-password>
 ### DEV → PROD  (uploads/images only)
 
 ```powershell
-.\scripts\sync\sync-dev-to-prod-files.ps1
+.\scripts\legacy\sync\sync-dev-to-prod-files.ps1
 ```
-> Script: [scripts/sync/sync-dev-to-prod-files.ps1](../scripts/sync/sync-dev-to-prod-files.ps1)
+> Script: [scripts/legacy/sync/sync-dev-to-prod-files.ps1](../scripts/legacy/sync/sync-dev-to-prod-files.ps1)
 > **Note**: also requires `PROMOTE` confirmation.
 
 ### DEV → LOCAL  (pull DEV DB to LOCAL for testing)
 
 ```powershell
 # DB only
-.\scripts\sync\pull-from-dev.ps1
+.\scripts\legacy\sync\pull-from-dev.ps1
 
 # DB + uploaded images (wikibase_images volume)
-.\scripts\sync\pull-from-dev.ps1 -IncludeImages
+.\scripts\legacy\sync\pull-from-dev.ps1 -IncludeImages
 ```
-> Script: [scripts/sync/pull-from-dev.ps1](../scripts/sync/pull-from-dev.ps1)
+> Script: [scripts/legacy/sync/pull-from-dev.ps1](../scripts/legacy/sync/pull-from-dev.ps1)
 > `-IncludeImages` tars `/var/www/html/images` (excluding `thumb/`) from the DEV container, SCPs it to local,
 > then serves it via a temporary Python HTTP server so the local container can fetch it with `curl`
 > (avoids the `docker cp` large-file pipe crash on Windows Docker Desktop).
@@ -533,19 +533,19 @@ PROD_MW_ADMIN_PASS=<prod-mediawiki-admin-password>
 docker compose up -d
 ```
 
-### DEV  (on 178.104.156.88)
+### DEV  (on climatekg01.develop.service.tib.eu)
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 ```
 
-### TEST  (on 46.224.66.24)
+### TEST  (on climatekg11.test.service.tib.eu)
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.test.yml up -d
 ```
 
-### PROD  (on 178.105.222.174)
+### PROD  (on climatekg21.service.tib.eu)
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
@@ -558,14 +558,14 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 Run once from LOCAL to bootstrap a brand-new server:
 
 ```sh
-# DEV (already built — use only to rebuild)
-cat scripts/deploy/deploy-dev.sh scripts/deploy/deploy.sh | ssh root@178.104.156.88 'bash -s'
+# DEV
+cat scripts/deploy/deploy-dev.sh scripts/deploy/deploy.sh | ssh worthingtons@climatekg01.develop.service.tib.eu 'sudo bash -s'
 
-# TEST (new server)
-cat scripts/deploy/deploy-test.sh scripts/deploy/deploy.sh | ssh root@46.224.66.24 'bash -s'
+# TEST
+cat scripts/deploy/deploy-test.sh scripts/deploy/deploy.sh | ssh worthingtons@climatekg11.test.service.tib.eu 'sudo bash -s'
 
-# PROD (new server)
-cat scripts/deploy/deploy-prod.sh scripts/deploy/deploy.sh | ssh root@178.105.222.174 'bash -s'
+# PROD
+cat scripts/deploy/deploy-prod.sh scripts/deploy/deploy.sh | ssh worthingtons@climatekg21.service.tib.eu 'sudo bash -s'
 ```
 
 Scripts: [deploy.sh](../scripts/deploy/deploy.sh) · [deploy-dev.sh](../scripts/deploy/deploy-dev.sh) · [deploy-test.sh](../scripts/deploy/deploy-test.sh) · [deploy-prod.sh](../scripts/deploy/deploy-prod.sh)
@@ -574,19 +574,13 @@ Scripts: [deploy.sh](../scripts/deploy/deploy.sh) · [deploy-dev.sh](../scripts/
 > When a single script is piped to `bash -s`, `BASH_SOURCE[0]` is empty so the wrapper cannot locate `deploy.sh` on the remote server (it hasn't been cloned yet). Concatenating both files into the pipe means `deploy.sh` content flows inline immediately after the wrapper sets its variables.
 
 Each deploy script:
-1. Updates the OS and installs Docker, Nginx, Certbot
+1. Updates the OS and installs Docker and Nginx
 2. Clones the repo to `/opt/wikibase`
 3. Creates `/opt/wikibase/.env` from the matching env template with auto-generated passwords
 4. Configures Nginx reverse proxy for that domain
-5. Configures UFW firewall (ports 22, 80, 443)
+5. Configures UFW firewall (ports 22 and 80 for externally terminated TLS)
 6. Starts the Docker stack
-7. Prints the Certbot command to obtain SSL
-
-### After deploy: obtain SSL
-
-```sh
-certbot --nginx -d <domain> --non-interactive --agree-tos -m simon.worthington@tib.eu
-```
+7. Skips Certbot because TLS is terminated by the external TIB proxy
 
 ---
 
@@ -806,7 +800,7 @@ Run [`backup-local-db.ps1`](../scripts/backup/backup-local-db.ps1) from `C:\Wiki
 .\scripts\backup\backup-local-db.ps1
 ```
 
-Outputs `mw_db_YYYYMMDD_HHMMSS.sql`. See [`backups/README.md`](../backups/README.md) for full backup guide (DB + filesystem + config files).
+Outputs `mw_db_YYYYMMDD_HHMMSS.sql`.
 
 ### What is already covered
 
@@ -863,12 +857,12 @@ Use when the SPARQL/Query UI is returning stale or missing results that don't ma
 
 **Monitor progress:**
 ```sh
-ssh -i C:\Users\<user>\.ssh\id_wikibase_sync root@178.105.222.174 'docker logs -f wikibase-wdqs-updater'
+ssh -i C:\Users\<user>\.ssh\id_wikibase_sync worthingtons@climatekg21.service.tib.eu 'sudo docker logs -f wikibase-wdqs-updater'
 ```
 
 **Verify complete:**
-- Query UI responds at https://prod-climatekg.semanticclimate.org/query/
-- SPARQL returns results at https://prod-climatekg.semanticclimate.org/query/proxy/sparql
+- Query UI responds at https://climatekg.tibwiki.io/query/
+- SPARQL returns results at https://climatekg.tibwiki.io/query/proxy/sparql
 
 ### Partial fill on a new TIB host (database restored, WDQS incomplete)
 
@@ -899,3 +893,5 @@ An item whose JSON still contains the retired `mywiki` sitelink breaks `Special:
 1. On the server, set `<group>` in `temp-mywiki-sites.xml` to `climatekg-wiki` (inside the container copy) and run `php maintenance/run.php importSites <file>`, then restart `wikibase`.
 2. `python scripts\remove-stale-sitelink.py --env <env> --site mywiki <Qid> --dry-run`, then without `--dry-run`.
 3. Restart `wikibase-sitelinks-init` so the `sites` table is normalised again, then reload the item into WDQS with `--ids <Qid>`.
+
+

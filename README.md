@@ -43,6 +43,18 @@ This workspace can still keep GitHub as a backup mirror, but active deployment f
 - Deployment scripts for server bootstrap and updates
 - Validation and maintenance scripts
 
+## Active vs Legacy Scripts
+
+Active scripts (current operations):
+- Deploy wrappers: `scripts/deploy/deploy-dev.sh`, `scripts/deploy/deploy-test.sh`, `scripts/deploy/deploy-prod.sh`, `scripts/deploy/deploy-import.sh`
+- Promotion/migration: `scripts/sync/sync-local-to-newdev.ps1`, `scripts/sync/sync-local-to-newdev-config-only.ps1`, `scripts/sync/migrate-newdev-to-newtest.ps1`, `scripts/sync/migrate-newtest-to-newprod.ps1`
+- Verification/maintenance: `scripts/verify-env-sync.ps1`, `scripts/wdqs-reindex-prod.ps1`
+
+Legacy scripts (retired old-host workflows, kept for reference only):
+- `scripts/legacy/deploy/`
+- `scripts/legacy/sync/`
+- See `scripts/legacy/README.md`
+
 ## Current operating model
 
 The project currently runs with a parallel model:
@@ -68,11 +80,10 @@ Full operational reference:
 - docker-compose.prod.yml
 - docker-compose.import.yml
 - scripts/deploy/deploy.sh
-- scripts/deploy/deploy-dev-new.sh
-- scripts/deploy/deploy-test-new.sh
-- scripts/deploy/deploy-prod-new.sh
+- scripts/deploy/deploy-dev.sh
+- scripts/deploy/deploy-test.sh
+- scripts/deploy/deploy-prod.sh
 - scripts/deploy/deploy-import.sh
-- scripts/sync/migrate-olddev-to-newdev.ps1
 - scripts/sync/migrate-newdev-to-newtest.ps1
 - scripts/sync/migrate-newtest-to-newprod.ps1
 - scripts/verify-env-sync.ps1
@@ -112,9 +123,9 @@ Run from the target host after repository update:
 
 ```bash
 cd /opt/wikibase
-bash scripts/deploy/deploy-dev-new.sh
-bash scripts/deploy/deploy-test-new.sh
-bash scripts/deploy/deploy-prod-new.sh
+bash scripts/deploy/deploy-dev.sh
+bash scripts/deploy/deploy-test.sh
+bash scripts/deploy/deploy-prod.sh
 ```
 
 Use the script matching the target machine role.
@@ -196,16 +207,11 @@ Push local main to remote master (current branch strategy):
 git push -u origin main:master
 ```
 
-## Environment sync scripts (legacy and parallel support)
+## Environment sync scripts (active and legacy)
 
-These scripts remain available and documented because they are still used during the transition window:
+Active scripts are listed in "Active vs Legacy Scripts" above. Historical transition scripts are archived under:
 
-- scripts/sync/sync-local-to-dev.ps1
-- scripts/sync/sync-local-to-test.ps1
-- scripts/sync/sync-dev-to-test.ps1
-- scripts/sync/sync-dev-to-prod.ps1
-- scripts/sync/sync-test-to-prod.ps1
-- scripts/sync/pull-from-dev.ps1
+- scripts/legacy/sync/
 
 Canonical details and guardrails:
 - docs/multi-env-workflow.md

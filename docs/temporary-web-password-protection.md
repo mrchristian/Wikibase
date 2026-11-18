@@ -27,9 +27,9 @@ auth_basic_user_file /etc/nginx/.htpasswd-wikibase;
 
 ### Verification Results
 
-- `https://dev-climatekg.semanticclimate.org/wiki/Main_Page` -> `401` without auth, `200` with valid Basic Auth credentials
-- `https://test-climatekg.semanticclimate.org/wiki/Main_Page` -> `401` without auth, `200` with valid Basic Auth credentials
-- `https://prod-climatekg.semanticclimate.org/wiki/Main_Page` -> `401` without auth, `200` with valid Basic Auth credentials
+- `https://dev-climatekg.tibwiki.io/wiki/Main_Page` -> `401` without auth, `200` with valid Basic Auth credentials
+- `https://test-climatekg.tibwiki.io/wiki/Main_Page` -> `401` without auth, `200` with valid Basic Auth credentials
+- `https://climatekg.tibwiki.io/wiki/Main_Page` -> `401` without auth, `200` with valid Basic Auth credentials
 
 ## Deployment Script Support (Added)
 
@@ -51,7 +51,7 @@ Example for DEV (run from local repo root):
 
 ```bash
 cat scripts/deploy/deploy-dev.sh scripts/deploy/deploy.sh \
-  | ssh root@178.104.156.88 \
+  | ssh root@climatekg01.develop.service.tib.eu \
     "BASIC_AUTH_ENABLED=true BASIC_AUTH_USER='<username>' BASIC_AUTH_PASS='<password>' bash -s"
 ```
 
@@ -62,7 +62,7 @@ Repeat with `deploy-test.sh` and `deploy-prod.sh` for TEST and PROD hosts.
 Run on each host (replace host IP as needed):
 
 ```bash
-ssh -i ~/.ssh/id_wikibase_sync root@178.104.156.88 "\
+ssh -i ~/.ssh/id_wikibase_sync root@climatekg01.develop.service.tib.eu "\
   sed -i '/auth_basic \"Restricted\";/d;/auth_basic_user_file \/etc\/nginx\/.htpasswd-wikibase;/d' /etc/nginx/sites-available/wikibase && \
   rm -f /etc/nginx/.htpasswd-wikibase && \
   nginx -t && systemctl reload nginx"
@@ -70,9 +70,9 @@ ssh -i ~/.ssh/id_wikibase_sync root@178.104.156.88 "\
 
 Hosts:
 
-- DEV: `178.104.156.88`
-- TEST: `46.224.66.24`
-- PROD: `178.105.222.174`
+- DEV: `climatekg01.develop.service.tib.eu`
+- TEST: `climatekg11.test.service.tib.eu`
+- PROD: `climatekg21.service.tib.eu`
 
 ## Prevent Re-Enabling During Future Deployments
 

@@ -3,7 +3,7 @@
   CLIMATEKG DATA DASHBOARD
   ========================
   How to create this page on the wiki:
-  1. Navigate to: https://dev-climatekg.semanticclimate.org/wiki/ClimateKG:Dashboard
+  1. Navigate to: https://dev-climatekg.tibwiki.io/wiki/ClimateKG:Dashboard
   2. Click "Edit" → switch to source editor
   3. Paste the entire contents of this file
   4. Save the page
@@ -15,7 +15,7 @@
 -->
 = ClimateKG — Data Dashboard =
 <div id="ckg-intro" style="color:#555;font-size:1.05em;margin-bottom:1.5em;line-height:1.6;">
-Live overview of the <b>ClimateKG</b> knowledge graph. Statistics and tables are populated directly from the <a href="https://dev-climatekg.semanticclimate.org/query/">SPARQL endpoint</a>. Requires JavaScript.
+Live overview of the <b>ClimateKG</b> knowledge graph. Statistics and tables are populated directly from the <a href="https://dev-climatekg.tibwiki.io/query/">SPARQL endpoint</a>. Requires JavaScript.
 </div>
 
 <html>
@@ -65,32 +65,32 @@ Live overview of the <b>ClimateKG</b> knowledge graph. Statistics and tables are
     <div class="sv" id="ckg-v-items">…</div>
     <div class="sl">Items</div>
     <a class="sa" target="_blank"
-       href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20WHERE%20%7B%0A%20%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20%3Fitem">Browse →</a>
+       href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20WHERE%20%7B%0A%20%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20%3Fitem">Browse →</a>
   </div>
   <div class="ckg-stat ckg-loading" id="ckg-c-props">
     <div class="sv" id="ckg-v-props">…</div>
     <div class="sl">Properties</div>
     <a class="sa" target="_blank"
-       href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fprop%20%3FpropLabel%20%3Fdatatype%20WHERE%20%7B%0A%20%20%3Fprop%20a%20wikibase%3AProperty%20.%0A%20%20%3Fprop%20wikibase%3ApropertyType%20%3Fdatatype%20.%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20%3Fprop">Browse →</a>
+       href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fprop%20%3FpropLabel%20%3Fdatatype%20WHERE%20%7B%0A%20%20%3Fprop%20a%20wikibase%3AProperty%20.%0A%20%20%3Fprop%20wikibase%3ApropertyType%20%3Fdatatype%20.%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20%3Fprop">Browse →</a>
   </div>
   <div class="ckg-stat ckg-loading" id="ckg-c-stmts">
     <div class="sv" id="ckg-v-stmts">…</div>
     <div class="sl">Statements</div>
     <a class="sa" target="_blank"
-       href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fstmts%20WHERE%20%7B%0A%20%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%0A%20%20FILTER(%3Fstmts%20%3E%200)%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20DESC(%3Fstmts)">By item →</a>
+       href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fstmts%20WHERE%20%7B%0A%20%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%0A%20%20FILTER(%3Fstmts%20%3E%200)%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20DESC(%3Fstmts)">By item →</a>
   </div>
   <div class="ckg-stat ckg-loading" id="ckg-c-mod">
     <div class="sv" id="ckg-v-mod">…</div>
     <div class="sl">Last Updated</div>
     <a class="sa" target="_blank"
-       href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fmodified%20WHERE%20%7B%0A%20%20%3Fitem%20schema%3AdateModified%20%3Fmodified%20.%0A%20%20FILTER(STRSTARTS(STR(%3Fitem)%2C%20%22https%3A%2F%2Fdev-climatekg.semanticclimate.org%2Fentity%2FQ%22))%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20DESC(%3Fmodified)%20LIMIT%2020">Recent →</a>
+       href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fmodified%20WHERE%20%7B%0A%20%20%3Fitem%20schema%3AdateModified%20%3Fmodified%20.%0A%20%20FILTER(STRSTARTS(STR(%3Fitem)%2C%20%22https%3A%2F%2Fdev-climatekg.tibwiki.io%2Fentity%2FQ%22))%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%0A%7D%20ORDER%20BY%20DESC(%3Fmodified)%20LIMIT%2020">Recent →</a>
   </div>
 </div>
 
 <script>
 (function () {
   'use strict';
-  var EP = 'https://dev-climatekg.semanticclimate.org/query/proxy/sparql';
+  var EP = 'https://dev-climatekg.tibwiki.io/query/proxy/sparql';
 
   function ready(id) {
     var el = document.getElementById('ckg-c-' + id);
@@ -141,7 +141,7 @@ Live overview of the <b>ClimateKG</b> knowledge graph. Statistics and tables are
   sparql(
     'SELECT ?dt WHERE { ' +
     '?item schema:dateModified ?dt . ' +
-    'FILTER(STRSTARTS(STR(?item), "https://dev-climatekg.semanticclimate.org/entity/Q")) ' +
+    'FILTER(STRSTARTS(STR(?item), "https://dev-climatekg.tibwiki.io/entity/Q")) ' +
     '} ORDER BY DESC(?dt) LIMIT 1',
     function (e, d) {
       if (e || !d || !d.results.bindings.length) { set('mod', '—'); ready('mod'); return; }
@@ -163,11 +163,11 @@ All items in the knowledge graph with their labels, descriptions, and statement 
 <html>
 <div class="ckg-embed">
 <iframe
-  src="https://dev-climatekg.semanticclimate.org/query/embed.html#SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20%3Fstmts%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fitem%20LIMIT%20200"
+  src="https://dev-climatekg.tibwiki.io/query/embed.html#SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20%3Fstmts%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fitem%20LIMIT%20200"
   height="400"></iframe>
 </div>
 <p class="ckg-ql">
-  <a target="_blank" href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20%3Fstmts%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fitem%20LIMIT%20200">
+  <a target="_blank" href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20%3Fstmts%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fitem%20LIMIT%20200">
     ↗ Open in Query Service
   </a>
 </p>
@@ -180,11 +180,11 @@ Items grouped by their <code>instance of</code> type (property P1). Requires the
 <html>
 <div class="ckg-embed">
 <iframe
-  src="https://dev-climatekg.semanticclimate.org/query/embed.html#SELECT%20%3FtypeLabel%20(COUNT(%3Fitem)%20AS%20%3Fcount)%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1%20%3Ftype%20.%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20GROUP%20BY%20%3FtypeLabel%20ORDER%20BY%20DESC(%3Fcount)%20LIMIT%2020"
+  src="https://dev-climatekg.tibwiki.io/query/embed.html#SELECT%20%3FtypeLabel%20(COUNT(%3Fitem)%20AS%20%3Fcount)%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1%20%3Ftype%20.%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20GROUP%20BY%20%3FtypeLabel%20ORDER%20BY%20DESC(%3Fcount)%20LIMIT%2020"
   height="400"></iframe>
 </div>
 <p class="ckg-ql">
-  <a target="_blank" href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3FtypeLabel%20(COUNT(%3Fitem)%20AS%20%3Fcount)%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1%20%3Ftype%20.%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20GROUP%20BY%20%3FtypeLabel%20ORDER%20BY%20DESC(%3Fcount)%20LIMIT%2020">
+  <a target="_blank" href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3FtypeLabel%20(COUNT(%3Fitem)%20AS%20%3Fcount)%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP1%20%3Ftype%20.%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20GROUP%20BY%20%3FtypeLabel%20ORDER%20BY%20DESC(%3Fcount)%20LIMIT%2020">
     ↗ Open in Query Service
   </a>
 </p>
@@ -197,11 +197,11 @@ All properties defined in this knowledge graph, their data types, and usage coun
 <html>
 <div class="ckg-embed">
 <iframe
-  src="https://dev-climatekg.semanticclimate.org/query/embed.html#SELECT%20%3Fprop%20%3FpropLabel%20%3FpropDescription%20%3Fdatatype%20WHERE%20%7B%20%3Fprop%20a%20wikibase%3AProperty%20.%20%3Fprop%20wikibase%3ApropertyType%20%3Fdatatype%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fprop"
+  src="https://dev-climatekg.tibwiki.io/query/embed.html#SELECT%20%3Fprop%20%3FpropLabel%20%3FpropDescription%20%3Fdatatype%20WHERE%20%7B%20%3Fprop%20a%20wikibase%3AProperty%20.%20%3Fprop%20wikibase%3ApropertyType%20%3Fdatatype%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fprop"
   height="400"></iframe>
 </div>
 <p class="ckg-ql">
-  <a target="_blank" href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fprop%20%3FpropLabel%20%3FpropDescription%20%3Fdatatype%20WHERE%20%7B%20%3Fprop%20a%20wikibase%3AProperty%20.%20%3Fprop%20wikibase%3ApropertyType%20%3Fdatatype%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fprop">
+  <a target="_blank" href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fprop%20%3FpropLabel%20%3FpropDescription%20%3Fdatatype%20WHERE%20%7B%20%3Fprop%20a%20wikibase%3AProperty%20.%20%3Fprop%20wikibase%3ApropertyType%20%3Fdatatype%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fprop">
     ↗ Open in Query Service
   </a>
 </p>
@@ -214,11 +214,11 @@ The 20 most recently edited items.
 <html>
 <div class="ckg-embed">
 <iframe
-  src="https://dev-climatekg.semanticclimate.org/query/embed.html#SELECT%20%3Fitem%20%3FitemLabel%20%3Fmodified%20WHERE%20%7B%20%3Fitem%20schema%3AdateModified%20%3Fmodified%20.%20FILTER(STRSTARTS(STR(%3Fitem)%2C%20%22https%3A%2F%2Fdev-climatekg.semanticclimate.org%2Fentity%2FQ%22))%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC(%3Fmodified)%20LIMIT%2020"
+  src="https://dev-climatekg.tibwiki.io/query/embed.html#SELECT%20%3Fitem%20%3FitemLabel%20%3Fmodified%20WHERE%20%7B%20%3Fitem%20schema%3AdateModified%20%3Fmodified%20.%20FILTER(STRSTARTS(STR(%3Fitem)%2C%20%22https%3A%2F%2Fdev-climatekg.tibwiki.io%2Fentity%2FQ%22))%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC(%3Fmodified)%20LIMIT%2020"
   height="400"></iframe>
 </div>
 <p class="ckg-ql">
-  <a target="_blank" href="https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fmodified%20WHERE%20%7B%20%3Fitem%20schema%3AdateModified%20%3Fmodified%20.%20FILTER(STRSTARTS(STR(%3Fitem)%2C%20%22https%3A%2F%2Fdev-climatekg.semanticclimate.org%2Fentity%2FQ%22))%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC(%3Fmodified)%20LIMIT%2020">
+  <a target="_blank" href="https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fmodified%20WHERE%20%7B%20%3Fitem%20schema%3AdateModified%20%3Fmodified%20.%20FILTER(STRSTARTS(STR(%3Fitem)%2C%20%22https%3A%2F%2Fdev-climatekg.tibwiki.io%2Fentity%2FQ%22))%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC(%3Fmodified)%20LIMIT%2020">
     ↗ Open in Query Service
   </a>
 </p>
@@ -226,7 +226,7 @@ The 20 most recently edited items.
 
 == Explore with SPARQL ==
 
-Use the [https://dev-climatekg.semanticclimate.org/query/ Query Service] to run custom queries against the knowledge graph.
+Use the [https://dev-climatekg.tibwiki.io/query/ Query Service] to run custom queries against the knowledge graph.
 
 === Useful example queries ===
 
@@ -236,15 +236,15 @@ Use the [https://dev-climatekg.semanticclimate.org/query/ Query Service] to run 
 |-
 | <code>SELECT ?item ?itemLabel WHERE { ?item wikibase:statements ?s . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }</code>
 | All items with English labels
-| [https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D Run]
+| [https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fs%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D Run]
 |-
 | <code>SELECT ?prop ?propLabel WHERE { ?prop a wikibase:Property . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }</code>
 | All properties
-| [https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fprop%20%3FpropLabel%20WHERE%20%7B%20%3Fprop%20a%20wikibase%3AProperty%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D Run]
+| [https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fprop%20%3FpropLabel%20WHERE%20%7B%20%3Fprop%20a%20wikibase%3AProperty%20.%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D Run]
 |-
 | <code>SELECT ?item ?itemLabel ?stmts WHERE { ?item wikibase:statements ?stmts . FILTER(?stmts > 0) SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } ORDER BY DESC(?stmts)</code>
 | Items with the most statements
-| [https://dev-climatekg.semanticclimate.org/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fstmts%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%20FILTER(%3Fstmts%20%3E%200)%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC(%3Fstmts) Run]
+| [https://dev-climatekg.tibwiki.io/query/#SELECT%20%3Fitem%20%3FitemLabel%20%3Fstmts%20WHERE%20%7B%20%3Fitem%20wikibase%3Astatements%20%3Fstmts%20.%20FILTER(%3Fstmts%20%3E%200)%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC(%3Fstmts) Run]
 |}
 
 === SPARQL reference prefixes ===
@@ -252,8 +252,8 @@ Use the [https://dev-climatekg.semanticclimate.org/query/ Query Service] to run 
 The following prefixes are pre-configured in the Query Service:
 
 <pre>
-PREFIX wd:  <https://dev-climatekg.semanticclimate.org/entity/>
-PREFIX wdt: <https://dev-climatekg.semanticclimate.org/prop/direct/>
+PREFIX wd:  <https://dev-climatekg.tibwiki.io/entity/>
+PREFIX wdt: <https://dev-climatekg.tibwiki.io/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX bd:  <http://www.bigdata.com/rdf#>
 PREFIX schema: <http://schema.org/>
@@ -261,4 +261,5 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 </pre>
 
 ----
-<small>Dashboard auto-populates from [https://dev-climatekg.semanticclimate.org/query/proxy/sparql SPARQL endpoint]. Page source: [[ClimateKG:Dashboard]].</small>
+<small>Dashboard auto-populates from [https://dev-climatekg.tibwiki.io/query/proxy/sparql SPARQL endpoint]. Page source: [[ClimateKG:Dashboard]].</small>
+

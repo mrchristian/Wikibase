@@ -34,7 +34,7 @@ climatekgwiki
 
 ## Step 2 — Create the Site Definition File (`sites.xml`)
 
-The XML file describes the site to be imported. Replace `<WIKI_BASE_URL>` with the public base URL of your wiki (e.g. `https://dev-climatekg.semanticclimate.org`).
+The XML file describes the site to be imported. Replace `<WIKI_BASE_URL>` with the public base URL of your wiki (e.g. `https://dev-climatekg.tibwiki.io`).
 
 ```xml
 <?xml version="1.0"?>
@@ -219,3 +219,4 @@ sites.xml                  ← site definition to import into the DB
 ```
 
 All four files should be placed in (or accessible from) the MediaWiki installation root so that relative `__DIR__` references resolve correctly.
+

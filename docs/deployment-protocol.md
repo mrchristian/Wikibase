@@ -8,7 +8,7 @@
 > | **`docs/deployment-protocol.md`** (this file) | Historical deployment log; server registry |
 > | `docs/hetzner-deploy-guide.md` | One-time server provisioning on Hetzner |
 > | `docs/sync-guide.md` | Background reference — sync strategy options (context only) |
-> | Sync scripts | [`sync-local-to-test.ps1`](../scripts/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/sync/sync-dev-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/sync/pull-from-dev.ps1) |
+> | Sync scripts | [`sync-local-to-test.ps1`](../scripts/legacy/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/legacy/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/legacy/sync/sync-dev-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/legacy/sync/pull-from-dev.ps1) |
 > | Deploy scripts | [`deploy.sh`](../scripts/deploy/deploy.sh) · [`deploy-dev.sh`](../scripts/deploy/deploy-dev.sh) · [`deploy-test.sh`](../scripts/deploy/deploy-test.sh) · [`deploy-prod.sh`](../scripts/deploy/deploy-prod.sh) |
 
 **Date**: 9 April 2026 (updated May 2026 for 4-tier multi-environment workflow)
@@ -19,9 +19,9 @@
 
 | Env  | IP               | Domain                                   | Status                              |
 |------|-----------------|------------------------------------------|-------------------------------------|
-| DEV  | 178.104.156.88  | dev-climatekg.semanticclimate.org        | Existing server — reassigned from PROD |
-| TEST | 46.224.66.24    | test-climatekg.semanticclimate.org       | Re-provisioned fresh Ubuntu OS (May 2026)  |
-| PROD | 178.105.222.174 | prod-climatekg.semanticclimate.org       | New server (Hetzner, Ubuntu 24.04)  |
+| DEV  | climatekg01.develop.service.tib.eu  | dev-climatekg.tibwiki.io        | Existing server — reassigned from PROD |
+| TEST | climatekg11.test.service.tib.eu    | test-climatekg.tibwiki.io       | Re-provisioned fresh Ubuntu OS (May 2026)  |
+| PROD | climatekg21.service.tib.eu | climatekg.tibwiki.io       | New server (Hetzner, Ubuntu 24.04)  |
 
 > See [docs/multi-env-workflow.md](multi-env-workflow.md) for the full 4-tier workflow, compose commands, and sync procedures.
 
@@ -30,8 +30,8 @@
 ## Original Deployment Notes (April 2026) — Server now assigned to DEV
 
 **Original server**: Hetzner Cloud CX22, Ubuntu 24.04, Nuremberg  
-**IP**: 178.104.156.88  
-**Original domain**: dev-climatekg.semanticclimate.org
+**IP**: climatekg01.develop.service.tib.eu  
+**Original domain**: dev-climatekg.tibwiki.io
 
 ---
 
@@ -41,10 +41,10 @@ The following files were created locally to support a production deployment sepa
 
 | File | Purpose |
 |------|---------|
-| `.env.production` | Template with domain (`dev-climatekg.semanticclimate.org`) and placeholder passwords |
+| `.env.production` | Template with domain (`dev-climatekg.tibwiki.io`) and placeholder passwords |
 | `docker-compose.prod.yml` | Production overrides: binds ports to `127.0.0.1`, sets env vars via `$WIKIBASE_DOMAIN` |
 | `docker-compose.override.yml` | Local dev port bindings (auto-loaded by `docker compose up`) |
-| `sites.prod.xml` | Sitelinks XML with `https://dev-climatekg.semanticclimate.org` paths |
+| `sites.prod.xml` | Sitelinks XML with `https://dev-climatekg.tibwiki.io` paths |
 | `wdqs-custom-config.prod.json` | Query service config pointing to production SPARQL proxy at `/query/proxy/sparql` |
 | `deploy.sh` | Automated server setup script (Docker, Nginx, firewall, credentials, stack start) |
 | `.gitignore` | Excludes `.env` (real credentials) and `.venv/` from version control |
@@ -68,18 +68,18 @@ All files committed and pushed to `mrchristian/Wikibase` on `master`:
 
 - Server created in Hetzner Cloud Console (CX22, Ubuntu 24.04, Nuremberg)
 - SSH key added; root access confirmed
-- Public IPv4: `178.104.156.88`
+- Public IPv4: `climatekg01.develop.service.tib.eu`
 
 ## 4. DNS Configured
 
-A record created in DNS for `semanticclimate.org`:
-- `dev-climatekg` → `178.104.156.88`
+A record created in DNS for `tibwiki.io`:
+- `dev-climatekg` → `climatekg01.develop.service.tib.eu`
 
 ## 5. Deploy Script Executed
 
 Ran `deploy.sh` on the server via:
 ```
-Get-Content deploy.sh -Raw | ssh root@178.104.156.88 'bash -s'
+Get-Content deploy.sh -Raw | ssh root@climatekg01.develop.service.tib.eu 'bash -s'
 ```
 
 The script performed:
@@ -123,10 +123,10 @@ The script performed:
 ## 7. SSL Certificate Obtained
 
 ```
-certbot --nginx -d dev-climatekg.semanticclimate.org --non-interactive --agree-tos -m simon.worthington@tib.eu
+certbot --nginx -d dev-climatekg.tibwiki.io --non-interactive --agree-tos -m simon.worthington@tib.eu
 ```
 
-- Certificate saved at `/etc/letsencrypt/live/dev-climatekg.semanticclimate.org/`
+- Certificate saved at `/etc/letsencrypt/live/dev-climatekg.tibwiki.io/`
 - Expires: 8 July 2026
 - Auto-renewal configured via systemd timer
 
@@ -136,7 +136,7 @@ All steps from `deployment-guide.md` were completed:
 
 | Step | Status | Detail |
 |------|--------|--------|
-| Update `sites.xml` with domain + HTTPS | Done | `sites.prod.xml` uses `https://dev-climatekg.semanticclimate.org` |
+| Update `sites.xml` with domain + HTTPS | Done | `sites.prod.xml` uses `https://dev-climatekg.tibwiki.io` |
 | Re-run `init-sitelinks.sh` | Done | Init container exited (0); `mywiki` registered in sites table with `site_language=en`, `site_group=mywiki` |
 | Update `docker-compose.yml` env vars | Done | `docker-compose.prod.yml` sets `MW_WG_SERVER`, `WIKIBASE_CONCEPT_URI`, `WDQS_PUBLIC_URL` etc. |
 | Configure SSL certificates | Done | Let's Encrypt via Certbot |
@@ -171,10 +171,10 @@ The sites table confirms `mywiki` is in the database. Investigation is ongoing �
 
 | Service | URL | Status |
 |---------|-----|--------|
-| Wiki | https://dev-climatekg.semanticclimate.org/wiki/Main_Page | 200 OK |
-| Query UI | https://dev-climatekg.semanticclimate.org/query/ | 200 OK |
-| SPARQL endpoint | https://dev-climatekg.semanticclimate.org/query/proxy/sparql | 200 OK |
-| Admin login | https://dev-climatekg.semanticclimate.org/wiki/Special:UserLogin | — |
+| Wiki | https://dev-climatekg.tibwiki.io/wiki/Main_Page | 200 OK |
+| Query UI | https://dev-climatekg.tibwiki.io/query/ | 200 OK |
+| SPARQL endpoint | https://dev-climatekg.tibwiki.io/query/proxy/sparql | 200 OK |
+| Admin login | https://dev-climatekg.tibwiki.io/wiki/Special:UserLogin | — |
 
 ### Architecture
 
@@ -214,7 +214,7 @@ git commit -m "describe change"
 git push
 
 # 2. SSH to production server
-ssh root@178.104.156.88
+ssh root@climatekg01.develop.service.tib.eu
 
 # 3. On the server: sync repo, rebuild image, restart container
 cd /opt/wikibase
@@ -223,7 +223,7 @@ docker build --no-cache -t wikibase-climatekg:latest -f Dockerfile.wikibase .
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d wikibase
 
 # 4. Verify
-curl -s -o /dev/null -w '%{http_code}' https://dev-climatekg.semanticclimate.org/wiki/Main_Page
+curl -s -o /dev/null -w '%{http_code}' https://dev-climatekg.tibwiki.io/wiki/Main_Page
 docker inspect wikibase --format 'Health: {{.State.Health.Status}}'
 ```
 
@@ -238,7 +238,7 @@ git commit -m "describe change"
 git push
 
 # 2. On server
-ssh root@178.104.156.88
+ssh root@climatekg01.develop.service.tib.eu
 cd /opt/wikibase
 git pull
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d wikibase
@@ -265,3 +265,5 @@ git clean -fd   # removes untracked files; .env is gitignored and safe
 | Container unhealthy after pull: SPARQL extension not found | `wikibase-climatekg:latest` was the upstream image re-tagged, never rebuilt from `Dockerfile.wikibase` | Run `docker build --no-cache -t wikibase-climatekg:latest -f Dockerfile.wikibase .` on the server |
 | `composer require` fails: "Permission denied" writing `composer.json` | Base image files are owned by `nobody:nogroup`; PHP's `file_put_contents` cannot overwrite them during a Docker build | Use `git clone` to install extensions with no external PHP library deps; for extensions that do need Composer, `cp` files to `/tmp`, modify there, `cp` back |
 | `composer update` blocked by security advisories | Composer audit blocks packages with known CVEs that are locked in the base image | Avoid full `composer update`; use `git clone` for extensions where possible |
+
+

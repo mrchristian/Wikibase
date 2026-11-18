@@ -136,7 +136,7 @@ Expected indicator in response body:
 
 ## Important Notes
 
-- **Use full property URIs**: The `wdt:` prefix may not work consistently. Use full URIs like `<https://prod-climatekg.semanticclimate.org/prop/direct/P12>` instead.
+- **Use full property URIs**: The `wdt:` prefix may not work consistently. Use full URIs like `<https://climatekg.tibwiki.io/prop/direct/P12>` instead.
 - **Graph view trigger**: Add `#defaultView:Graph` as the first line to automatically switch to graph visualization.
 - **Query interface**: https://climatekg.tibwiki.io/query/
 
@@ -160,7 +160,7 @@ Shows connections between items via the P12 (related topics) property.
 #defaultView:Graph
 SELECT ?item ?itemLabel ?linkTo ?linkToLabel
 WHERE {
-  ?item <https://prod-climatekg.semanticclimate.org/prop/direct/P12> ?linkTo .
+  ?item <https://climatekg.tibwiki.io/prop/direct/P12> ?linkTo .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 LIMIT 200
@@ -175,8 +175,8 @@ Shows all entity-to-entity connections across all direct properties.
 SELECT ?item ?itemLabel ?linkTo ?linkToLabel
 WHERE {
   ?item ?property ?linkTo .
-  FILTER(STRSTARTS(STR(?property), "https://prod-climatekg.semanticclimate.org/prop/direct/P"))
-  FILTER(STRSTARTS(STR(?linkTo), "https://prod-climatekg.semanticclimate.org/entity/Q"))
+  FILTER(STRSTARTS(STR(?property), "https://climatekg.tibwiki.io/prop/direct/P"))
+  FILTER(STRSTARTS(STR(?linkTo), "https://climatekg.tibwiki.io/entity/Q"))
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 LIMIT 300
@@ -192,8 +192,8 @@ Focuses on items classified as chapters (Q110) and their related topics.
 #defaultView:Graph
 SELECT ?chapter ?chapterLabel ?related ?relatedLabel
 WHERE {
-  ?chapter <https://prod-climatekg.semanticclimate.org/prop/direct/P3> <https://prod-climatekg.semanticclimate.org/entity/Q110> .
-  ?chapter <https://prod-climatekg.semanticclimate.org/prop/direct/P12> ?related .
+  ?chapter <https://climatekg.tibwiki.io/prop/direct/P3> <https://climatekg.tibwiki.io/entity/Q110> .
+  ?chapter <https://climatekg.tibwiki.io/prop/direct/P12> ?related .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 ```
@@ -206,7 +206,7 @@ Shows the type hierarchy (P1 = instance of).
 #defaultView:Graph
 SELECT ?item ?itemLabel ?type ?typeLabel
 WHERE {
-  ?item <https://prod-climatekg.semanticclimate.org/prop/direct/P1> ?type .
+  ?item <https://climatekg.tibwiki.io/prop/direct/P1> ?type .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 LIMIT 150
@@ -221,16 +221,16 @@ Shows items connected to Q114 (Oceans chapter) and their connections.
 SELECT ?item1 ?item1Label ?item2 ?item2Label
 WHERE {
   {
-    <https://prod-climatekg.semanticclimate.org/entity/Q114> ?prop1 ?item2 .
-    BIND(<https://prod-climatekg.semanticclimate.org/entity/Q114> AS ?item1)
+    <https://climatekg.tibwiki.io/entity/Q114> ?prop1 ?item2 .
+    BIND(<https://climatekg.tibwiki.io/entity/Q114> AS ?item1)
   } UNION {
-    <https://prod-climatekg.semanticclimate.org/entity/Q114> ?prop1 ?mid .
+    <https://climatekg.tibwiki.io/entity/Q114> ?prop1 ?mid .
     ?mid ?prop2 ?item2 .
     BIND(?mid AS ?item1)
-    FILTER(?mid != <https://prod-climatekg.semanticclimate.org/entity/Q114>)
+    FILTER(?mid != <https://climatekg.tibwiki.io/entity/Q114>)
   }
-  FILTER(STRSTARTS(STR(?item2), "https://prod-climatekg.semanticclimate.org/entity/Q"))
-  FILTER(STRSTARTS(STR(?item1), "https://prod-climatekg.semanticclimate.org/entity/Q"))
+  FILTER(STRSTARTS(STR(?item2), "https://climatekg.tibwiki.io/entity/Q"))
+  FILTER(STRSTARTS(STR(?item1), "https://climatekg.tibwiki.io/entity/Q"))
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 LIMIT 200
@@ -258,8 +258,8 @@ Replace Q114 with your target item.
 ```sparql
 SELECT ?propertyLabel ?value ?valueLabel
 WHERE {
-  <https://prod-climatekg.semanticclimate.org/entity/Q114> ?property ?value .
-  FILTER(STRSTARTS(STR(?property), "https://prod-climatekg.semanticclimate.org/prop/direct/"))
+  <https://climatekg.tibwiki.io/entity/Q114> ?property ?value .
+  FILTER(STRSTARTS(STR(?property), "https://climatekg.tibwiki.io/prop/direct/"))
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 ```
@@ -270,7 +270,7 @@ WHERE {
 SELECT DISTINCT ?prop
 WHERE {
   ?s ?prop ?o .
-  FILTER(STRSTARTS(STR(?prop), "https://prod-climatekg.semanticclimate.org/prop/direct/P"))
+  FILTER(STRSTARTS(STR(?prop), "https://climatekg.tibwiki.io/prop/direct/P"))
 }
 LIMIT 50
 ```
@@ -279,7 +279,7 @@ LIMIT 50
 
 ### Query Returns Empty Results
 
-- Check that you're using full URIs: `<https://prod-climatekg.semanticclimate.org/...>` instead of prefixed names
+- Check that you're using full URIs: `<https://climatekg.tibwiki.io/...>` instead of prefixed names
 - Verify the property/item exists in your instance
 - Try reducing LIMIT or removing filters
 
@@ -310,3 +310,4 @@ LIMIT 50
 
 - [Multi-Environment Workflow](multi-env-workflow.md) — Environment URLs and access
 - [Wikidata SPARQL Query Help](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/Wikidata_Query_Help) — General SPARQL guidance
+

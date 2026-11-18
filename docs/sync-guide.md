@@ -8,10 +8,10 @@
 > | `docs/deployment-protocol.md` | Historical deployment log; server registry |
 > | `docs/hetzner-deploy-guide.md` | One-time server provisioning on Hetzner |
 > | **`docs/sync-guide.md`** (this file) | Background reference — sync strategy options (context only) |
-> | Sync scripts | [`sync-local-to-test.ps1`](../scripts/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/sync/sync-dev-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/sync/pull-from-dev.ps1) |
+> | Sync scripts | [`sync-local-to-test.ps1`](../scripts/legacy/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/legacy/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/legacy/sync/sync-dev-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/legacy/sync/pull-from-dev.ps1) |
 > | Deploy scripts | [`deploy.sh`](../scripts/deploy/deploy.sh) · [`deploy-dev.sh`](../scripts/deploy/deploy-dev.sh) · [`deploy-test.sh`](../scripts/deploy/deploy-test.sh) · [`deploy-prod.sh`](../scripts/deploy/deploy-prod.sh) |
 
-This guide covers strategies for moving Wikibase content between `localhost:8080` (local development) and `https://dev-climatekg.semanticclimate.org` (production on Hetzner).
+This guide covers strategies for moving Wikibase content between `localhost:8080` (local development) and `https://dev-climatekg.tibwiki.io` (production on Hetzner).
 
 ## Overview of Approaches
 
@@ -50,10 +50,10 @@ A `mysqldump` from one environment imported into the other. This is a complete r
 
 #### Automated script
 
-`scripts/sync/pull-from-dev.ps1` handles the full process. Run it from PowerShell:
+`scripts/legacy/sync/pull-from-dev.ps1` handles the full process. Run it from PowerShell:
 
 ```powershell
-.\scripts\sync\pull-from-dev.ps1
+.\scripts\legacy\sync\pull-from-dev.ps1
 ```
 
 The script requires the Windows **SSH Agent** to be running with your key loaded so SSH/SCP calls are non-interactive. Set this up once (requires an **Administrator** PowerShell):
@@ -75,13 +75,13 @@ If the SSH agent cannot be enabled (e.g. no admin rights), run the two SSH-depen
 
 ```powershell
 # Dump inside the production container using --result-file (writes clean UTF-8 directly to disk)
-ssh root@178.104.156.88 "docker exec wikibase-mariadb mysqldump -u wikibase -p'DB_PASSWORD' --default-character-set=utf8mb4 --single-transaction --quick --max_allowed_packet=512M --result-file=/tmp/prod_pull_now.sql my_wiki && docker cp wikibase-mariadb:/tmp/prod_pull_now.sql /tmp/prod_pull_now.sql && rm /tmp/tmp_inside.sql 2>/dev/null; echo DONE"
+ssh root@climatekg01.develop.service.tib.eu "docker exec wikibase-mariadb mysqldump -u wikibase -p'DB_PASSWORD' --default-character-set=utf8mb4 --single-transaction --quick --max_allowed_packet=512M --result-file=/tmp/prod_pull_now.sql my_wiki && docker cp wikibase-mariadb:/tmp/prod_pull_now.sql /tmp/prod_pull_now.sql && rm /tmp/tmp_inside.sql 2>/dev/null; echo DONE"
 ```
 
 **Step 2 — Download to local machine (enter passphrase when prompted):**
 
 ```powershell
-scp root@178.104.156.88:/tmp/prod_pull_now.sql C:\Wikibase\backups\prod_pull_now.sql
+scp root@climatekg01.develop.service.tib.eu:/tmp/prod_pull_now.sql C:\Wikibase\backups\prod_pull_now.sql
 ```
 
 **Step 3 — Verify the file is not empty before importing:**
@@ -155,16 +155,16 @@ Then hard-refresh your browser (`Ctrl+Shift+R`) at http://localhost:8080.
 docker exec wikibase-mariadb mysqldump -u wikibase -pwikibase my_wiki > local-dump.sql
 
 # 2. Copy to server
-scp local-dump.sql root@178.104.156.88:/tmp/
+scp local-dump.sql root@climatekg01.develop.service.tib.eu:/tmp/
 
 # 3. Import on production
-ssh root@178.104.156.88 "docker exec -i wikibase-mariadb mysql -u wikibase -p'DB_PASSWORD' my_wiki < /tmp/local-dump.sql"
+ssh root@climatekg01.develop.service.tib.eu "docker exec -i wikibase-mariadb mysql -u wikibase -p'DB_PASSWORD' my_wiki < /tmp/local-dump.sql"
 
 # 4. Re-register production sitelinks
-ssh root@178.104.156.88 "cd /opt/wikibase && docker compose -f docker-compose.yml -f docker-compose.prod.yml restart wikibase-sitelinks-init"
+ssh root@climatekg01.develop.service.tib.eu "cd /opt/wikibase && docker compose -f docker-compose.yml -f docker-compose.prod.yml restart wikibase-sitelinks-init"
 
 # 5. Restart wikibase
-ssh root@178.104.156.88 "cd /opt/wikibase && docker compose -f docker-compose.yml -f docker-compose.prod.yml restart wikibase"
+ssh root@climatekg01.develop.service.tib.eu "cd /opt/wikibase && docker compose -f docker-compose.yml -f docker-compose.prod.yml restart wikibase"
 ```
 
 ---
@@ -217,20 +217,20 @@ Main_Page
 
 ```bash
 # Copy the export file to the server
-scp wikibase-items-export.xml root@178.104.156.88:/tmp/
+scp wikibase-items-export.xml root@climatekg01.develop.service.tib.eu:/tmp/
 
 # Import on production
-ssh root@178.104.156.88 "cat /tmp/wikibase-items-export.xml | docker exec -i wikibase php /var/www/html/maintenance/run.php importDump --conf /config/LocalSettings.php"
+ssh root@climatekg01.develop.service.tib.eu "cat /tmp/wikibase-items-export.xml | docker exec -i wikibase php /var/www/html/maintenance/run.php importDump --conf /config/LocalSettings.php"
 
 # Rebuild search index for imported content
-ssh root@178.104.156.88 "docker exec wikibase php /var/www/html/maintenance/run.php rebuildrecentchanges --conf /config/LocalSettings.php"
+ssh root@climatekg01.develop.service.tib.eu "docker exec wikibase php /var/www/html/maintenance/run.php rebuildrecentchanges --conf /config/LocalSettings.php"
 ```
 
 ### Export from production → import locally
 
 ```bash
 # Export from production
-ssh root@178.104.156.88 "docker exec wikibase php /var/www/html/maintenance/run.php dumpBackup --conf /config/LocalSettings.php --full --namespaces=120,122" > prod-items.xml
+ssh root@climatekg01.develop.service.tib.eu "docker exec wikibase php /var/www/html/maintenance/run.php dumpBackup --conf /config/LocalSettings.php --full --namespaces=120,122" > prod-items.xml
 
 # Import locally
 cat prod-items.xml | docker exec -i wikibase php /var/www/html/maintenance/run.php importDump --conf /config/LocalSettings.php
@@ -261,7 +261,7 @@ curl -s "http://localhost:8080/w/api.php?action=wbgetentities&ids=Q1&format=json
 
 # Write to production (requires login token first)
 # This is simplified — in practice you need to authenticate and handle edit tokens
-curl -X POST "https://dev-climatekg.semanticclimate.org/w/api.php" \
+curl -X POST "https://dev-climatekg.tibwiki.io/w/api.php" \
   -d "action=wbeditentity&id=Q1&data=...&format=json&token=..."
 ```
 
@@ -345,10 +345,13 @@ Production (source of truth)
 
 | | Local | Production |
 |-|-------|------------|
-| URL | `http://localhost:8080` | `https://dev-climatekg.semanticclimate.org` |
-| Server | Docker Desktop | Hetzner VM `178.104.156.88` |
+| URL | `http://localhost:8080` | `https://dev-climatekg.tibwiki.io` |
+| Server | Docker Desktop | Hetzner VM `climatekg01.develop.service.tib.eu` |
 | DB user | `wikibase` | `wikibase` |
 | DB password | `wikibase` | (see `/opt/wikibase/.env` on server) |
 | Admin user | `admin` | `admin` |
 | Admin password | `adminpass123!` | (see `/opt/wikibase/.env` on server) |
 | Compose command | `docker compose up -d` | `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d` |
+
+
+

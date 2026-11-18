@@ -8,15 +8,15 @@
 > | `docs/deployment-protocol.md` | Historical deployment log; server registry |
 > | **`docs/hetzner-deploy-guide.md`** (this file) | One-time server provisioning on Hetzner |
 > | `docs/sync-guide.md` | Background reference — sync strategy options (context only) |
-> | Sync scripts | [`sync-local-to-test.ps1`](../scripts/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/sync/sync-dev-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/sync/pull-from-dev.ps1) |
+> | Sync scripts | [`sync-local-to-test.ps1`](../scripts/legacy/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/legacy/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/legacy/sync/sync-dev-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/legacy/sync/pull-from-dev.ps1) |
 > | Deploy scripts | [`deploy.sh`](../scripts/deploy/deploy.sh) · [`deploy-dev.sh`](../scripts/deploy/deploy-dev.sh) · [`deploy-test.sh`](../scripts/deploy/deploy-test.sh) · [`deploy-prod.sh`](../scripts/deploy/deploy-prod.sh) |
 
-This guide walks through deploying the Wikibase Docker stack to a Hetzner Cloud VM at **`dev-climatekg.semanticclimate.org`** with HTTPS.
+This guide walks through deploying the Wikibase Docker stack to a Hetzner Cloud VM at **`dev-climatekg.tibwiki.io`** with HTTPS.
 
 ## Prerequisites
 
 - A [Hetzner Cloud](https://www.hetzner.com/cloud) account
-- DNS access for `semanticclimate.org`
+- DNS access for `tibwiki.io`
 - An SSH key pair for server access
 
 ## Production Files
@@ -39,7 +39,7 @@ ssh root@<server-ip> 'bash -s' < deploy.sh
 This installs Docker, Nginx, clones the repo, generates random passwords, and starts everything. Then obtain SSL:
 ```bash
 ssh root@<server-ip>
-certbot --nginx -d dev-climatekg.semanticclimate.org --non-interactive --agree-tos -m simon.worthington@tib.eu
+certbot --nginx -d dev-climatekg.tibwiki.io --non-interactive --agree-tos -m simon.worthington@tib.eu
 ```
 
 ---
@@ -59,7 +59,7 @@ certbot --nginx -d dev-climatekg.semanticclimate.org --non-interactive --agree-t
 
 ## 2. Point Your Domain
 
-In the DNS for `semanticclimate.org`, create an **A record**:
+In the DNS for `tibwiki.io`, create an **A record**:
 
 | Type | Name | Value | TTL |
 |------|------|-------|-----|
@@ -67,7 +67,7 @@ In the DNS for `semanticclimate.org`, create an **A record**:
 
 Wait for DNS propagation before proceeding:
 ```bash
-nslookup dev-climatekg.semanticclimate.org
+nslookup dev-climatekg.tibwiki.io
 ```
 
 ## 3. Install Docker on the VM
@@ -141,7 +141,7 @@ Create an Nginx site configuration:
 cat > /etc/nginx/sites-available/wikibase << 'NGINX'
 server {
     listen 80;
-    server_name dev-climatekg.semanticclimate.org;
+    server_name dev-climatekg.tibwiki.io;
 
     client_max_body_size 64m;
 
@@ -184,7 +184,7 @@ nginx -t && systemctl reload nginx
 Obtain an SSL certificate:
 
 ```bash
-certbot --nginx -d dev-climatekg.semanticclimate.org --non-interactive --agree-tos -m simon.worthington@tib.eu
+certbot --nginx -d dev-climatekg.tibwiki.io --non-interactive --agree-tos -m simon.worthington@tib.eu
 ```
 
 Certbot will automatically update the Nginx config to redirect HTTP to HTTPS and add the certificate paths.
@@ -224,10 +224,10 @@ First startup takes several minutes:
 
 | Check | URL |
 |-------|-----|
-| Wiki main page | `https://dev-climatekg.semanticclimate.org/wiki/Main_Page` |
-| Create an item | `https://dev-climatekg.semanticclimate.org/wiki/Special:CreateItem` |
-| SPARQL query UI | `https://dev-climatekg.semanticclimate.org/query/` |
-| Admin login | `https://dev-climatekg.semanticclimate.org/wiki/Special:UserLogin` |
+| Wiki main page | `https://dev-climatekg.tibwiki.io/wiki/Main_Page` |
+| Create an item | `https://dev-climatekg.tibwiki.io/wiki/Special:CreateItem` |
+| SPARQL query UI | `https://dev-climatekg.tibwiki.io/query/` |
+| Admin login | `https://dev-climatekg.tibwiki.io/wiki/Special:UserLogin` |
 
 ## Post-Deployment
 
@@ -268,8 +268,10 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 1. [ ] Provision Hetzner CX22+ VM (Ubuntu 24.04)
 2. [ ] Create DNS A record: `dev-climatekg` → `<server-ip>`
 3. [ ] Run `deploy.sh` on the VM (or follow steps 3–9 manually)
-4. [ ] Verify wiki is accessible at `http://dev-climatekg.semanticclimate.org`
+4. [ ] Verify wiki is accessible at `http://dev-climatekg.tibwiki.io`
 5. [ ] Run `certbot` to obtain SSL certificate
 6. [ ] Verify HTTPS: wiki, query service, sitelinks all work
 7. [ ] Save `.env` credentials securely
 8. [ ] Set up backups
+
+

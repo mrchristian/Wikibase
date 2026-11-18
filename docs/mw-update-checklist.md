@@ -64,7 +64,7 @@ WHERE {
 }
 LIMIT 200
 ```
-NB: Full tests for SPARQL and APIs are her: [text](docs/sparql-api-tests-and-graph-queries.md)
+NB: Full tests for SPARQL and APIs are here: [text](sparql-api-tests-and-graph-queries.md)
 
 ### 5. Data and integration checks
 - [ ] database connection is healthy

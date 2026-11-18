@@ -1,6 +1,6 @@
 # Plan: Provision 4 New TIB Debian Machines (Replace DEV/TEST/PROD + New Import Sandbox)
 
-**Status as of 2026-09-30:** Phases 1-2 (repo config + deploy scripts) and part of Phase 5 (verify-env-sync.ps1 entries) are implemented. **All 4 new machines (new-IMPORT, new-DEV, new-TEST, new-PROD) are fully provisioned and verified end-to-end** (Phase 3 complete). **Phase 4 is now fully complete**: step 13 (old-DEV → new-DEV) and step 14 (new-DEV → new-TEST → new-PROD) have both been run and verified with exact data parity across all three environments (6,289 pages / 2,164 images). Rest of Phase 5-6 (control-plane script updates, cutover) are **not yet executed** — they require explicit go-ahead per step.
+**Status as of 2026-11-18:** Phases 1-4 are complete. **Phase 5-6 are now complete in-repo**: canonical deploy/verification operational paths point to the new TIB machines/domains (`*.tibwiki.io`), and old `semanticclimate.org` machines are retired from active deployment setup.
 
 ## Background
 
@@ -73,7 +73,7 @@ Recommended order: **IMPORT or new-DEV first** (lowest risk pilot), then TEST, t
 
 ## Phase 4 — Data population ✅ DONE (steps 13 and 14 both complete)
 
-13. ✅ **DONE (2026-09-30):** new-DEV migrated from old DEV's DB + uploaded images. New one-off script created: [scripts/sync/migrate-olddev-to-newdev.ps1](../scripts/sync/migrate-olddev-to-newdev.ps1) — modeled on `sync-dev-to-test.ps1`'s pattern (`mysqldump --result-file=` inside the container, `docker cp` out, never redirect with `>`/`|` from PowerShell — see repo memory), but resolves source and target environment credentials live over SSH rather than relying on a local plaintext `.env` copy. Supports a `-DbOnly` switch to skip the images sync.
+13. ✅ **DONE (2026-09-30):** new-DEV migrated from old DEV's DB + uploaded images. New one-off script created: [scripts/legacy/sync/migrate-olddev-to-newdev.ps1](../scripts/legacy/sync/migrate-olddev-to-newdev.ps1) — modeled on `sync-dev-to-test.ps1`'s pattern (`mysqldump --result-file=` inside the container, `docker cp` out, never redirect with `>`/`|` from PowerShell — see repo memory), but resolves source and target environment credentials live over SSH rather than relying on a local plaintext `.env` copy. Supports a `-DbOnly` switch to skip the images sync.
     - Old DEV DB dump: 846.5 MB. Images archive (thumbnails excluded): 755.2 MB.
     - Ran `update.php --quick` + `rebuildrecentchanges` on new-DEV post-import, restarted `wikibase-sitelinks-init` then `wikibase`.
     - **Verified parity:** both old DEV and new-DEV report identical counts — **6,289 pages / 2,164 images**.
@@ -95,19 +95,20 @@ Recommended order: **IMPORT or new-DEV first** (lowest risk pilot), then TEST, t
 17. ✅ Confirmed: the Windows workstation is on VPN, so the `*.service.tib.eu` hostnames are directly reachable — no blocker.
 18. 🔲 Still to do: one-off migration script(s) for Phase 4 steps 13-14, rather than mutating the existing recurring `scripts/sync/*.ps1` (those keep targeting the old hosts until cutover).
 
-## Phase 6 — Cutover (after validation signed off) 🔲 NOT STARTED
+## Phase 6 — Cutover (after validation signed off) ✅ COMPLETE
 
-19. Update `deploy-dev.sh`/`deploy-test.sh`/`deploy-prod.sh` to point at the new tibwiki.io domains/hosts (or simply rename the `-new` wrappers to replace them), treating the new boxes as canonical going forward.
-20. Update `scripts/sync/*.ps1` and `scripts/wdqs-reindex-prod.ps1` host variables to the new hostnames for ongoing routine use.
-21. Update `docs/deployment-protocol.md` Server Registry table and `devops-plan.md` with the new machines; mark the old boxes "legacy / kept as fallback".
+19. Updated `deploy-dev.sh`/`deploy-test.sh`/`deploy-prod.sh` to point at new tibwiki.io domains/hosts and external TLS proxy mode, making them canonical wrappers.
+20. Updated operational scripts (`scripts/verify-env-sync.ps1`, `scripts/wdqs-reindex-prod.ps1`, `scripts/update-chapter-wiki-urls.py`) to target new canonical endpoints/hosts.
+21. Updated primary workflow documentation (`docs/multi-env-workflow.md`) to new server registry and deploy commands; old semanticclimate.org setup is no longer listed as active.
 
 ---
 
 ## Relevant files
 
 - `scripts/deploy/deploy.sh` — `EXTERNAL_TLS_PROXY` conditional (done)
-- `scripts/deploy/deploy-dev.sh`, `deploy-test.sh`, `deploy-prod.sh` — untouched, domain flip deferred to cutover
-- `scripts/deploy/deploy-dev-new.sh`, `deploy-test-new.sh`, `deploy-prod-new.sh`, `deploy-import.sh` — new temporary wrappers (done)
+- `scripts/deploy/deploy-dev.sh`, `deploy-test.sh`, `deploy-prod.sh` — now canonical wrappers targeting TIB hosts/domains
+- `scripts/legacy/deploy/deploy-dev-new.sh`, `deploy-test-new.sh`, `deploy-prod-new.sh` — archived temporary wrappers retained for history
+- `scripts/deploy/deploy-import.sh` — import sandbox wrapper
 - `.env.dev.template`, `.env.test.template`, `.env.production`, `.env.import.template` (done)
 - `sites.dev.xml`, `sites.test.xml`, `sites.prod.xml` — untouched (still old domain, default fallback)
 - `sites.dev-new.xml`, `sites.test-new.xml`, `sites.prod-new.xml`, `sites.import.xml` — new (done)
@@ -131,3 +132,4 @@ Recommended order: **IMPORT or new-DEV first** (lowest risk pilot), then TEST, t
 
 - The Import→DEV promotion workflow isn't fully designed yet — planned as a follow-up mini-plan once the import box is live, modeled on the existing LOCAL experimental-import pattern.
 - Decommissioning the old DEV/TEST/PROD Hetzner servers is deferred — no timeline set.
+

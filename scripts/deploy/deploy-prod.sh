@@ -1,20 +1,27 @@
 #!/bin/bash
 # =============================================================================
 # Deploy Wikibase to PRODUCTION server
-# Server : 178.105.222.174
-# Domain : prod-climatekg.semanticclimate.org
+# Server : climatekg21.service.tib.eu
+# Domain : climatekg.tibwiki.io
+#
+# Sits behind the external TIB tibwiki.io TLS-terminating reverse proxy
+# (catch-all forward to this box on port 80) - Certbot is skipped.
 #
 # Run from LOCAL (pipe wrapper + deploy.sh together over SSH):
-#   cat scripts/deploy/deploy-prod.sh scripts/deploy/deploy.sh | ssh root@178.105.222.174 'bash -s'
+#   cat scripts/deploy/deploy-prod.sh scripts/deploy/deploy.sh | ssh worthingtons@climatekg21.service.tib.eu 'sudo bash -s'
 #
 # Or run directly on the server (repo already cloned):
-#   cd /opt/wikibase && bash scripts/deploy/deploy-prod.sh
+#   cd /opt/wikibase && sudo bash scripts/deploy/deploy-prod.sh
 # =============================================================================
 
-export WIKIBASE_DOMAIN="prod-climatekg.semanticclimate.org"
+export WIKIBASE_DOMAIN="climatekg.tibwiki.io"
 export WIKIBASE_ENV="prod"
 export COMPOSE_FILE="docker-compose.prod.yml"
 export ENV_TEMPLATE=".env.production"
+export EXTERNAL_TLS_PROXY="true"
+export BASIC_AUTH_ENABLED="true"
+export BASIC_AUTH_USER="ckg"
+export BASIC_AUTH_PASS="fairdata"
 
 # When run directly on the server, source deploy.sh by its real path.
 # When piped via 'bash -s', BASH_SOURCE[0] is empty/stdin — deploy.sh content

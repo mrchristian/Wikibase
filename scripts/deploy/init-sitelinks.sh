@@ -86,9 +86,9 @@ SET
     END,
     site_domain = CASE
         WHEN site_data LIKE '%localhost:8080%' THEN ${SITE_DOMAIN_LOCALHOST_CASE}
-        WHEN site_data LIKE '%dev-climatekg.semanticclimate.org%' THEN 'dev-climatekg.semanticclimate.org'
-        WHEN site_data LIKE '%test-climatekg.semanticclimate.org%' THEN 'test-climatekg.semanticclimate.org'
-        WHEN site_data LIKE '%prod-climatekg.semanticclimate.org%' THEN 'prod-climatekg.semanticclimate.org'
+        WHEN site_data LIKE '%dev-climatekg.tibwiki.io%' THEN 'dev-climatekg.tibwiki.io'
+        WHEN site_data LIKE '%test-climatekg.tibwiki.io%' THEN 'test-climatekg.tibwiki.io'
+        WHEN site_data LIKE '%climatekg.tibwiki.io%' THEN 'climatekg.tibwiki.io'
         ELSE site_domain
     END
 WHERE site_global_key = 'climatekg-wiki';

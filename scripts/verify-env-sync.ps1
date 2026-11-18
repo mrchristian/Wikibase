@@ -63,8 +63,8 @@ if (Test-Path $envFile) {
     }
 }
 
-# DEV/TEST/PROD sit behind a host-level Nginx Basic Auth wall (see
-# docs/temporary-web-password-protection.md). LOCAL has none.
+# DEV/TEST/PROD are the canonical TIB environments.
+# LOCAL has no host-level Basic Auth.
 $WebBasicAuth = $null
 if ($WEB_BASIC_AUTH_USER -and $WEB_BASIC_AUTH_PASS) {
     $WebBasicAuth = "${WEB_BASIC_AUTH_USER}:${WEB_BASIC_AUTH_PASS}"
@@ -88,56 +88,56 @@ $environments = @(
     }
     [pscustomobject]@{
         Name = "DEV"
-        WikiUrl = "https://dev-climatekg.semanticclimate.org/wiki/Main_Page"
-        QueryUrl = "https://dev-climatekg.semanticclimate.org/query/"
-        SparqlUrl = "https://dev-climatekg.semanticclimate.org/query/proxy/sparql"
+        WikiUrl = "https://dev-climatekg.tibwiki.io/wiki/Main_Page"
+        QueryUrl = "https://dev-climatekg.tibwiki.io/query/"
+        SparqlUrl = "https://dev-climatekg.tibwiki.io/query/proxy/sparql"
         DbMode = "remote"
-        Host = "178.104.156.88"
-        User = "root"
+        Host = "climatekg01.develop.service.tib.eu"
+        User = "worthingtons"
         DbContainer = "wikibase-mariadb"
         DbUser = "wikibase"
         DbName = "my_wiki"
-        DbPass = $DEV_DB_PASS
-        EntityBase = "https://dev-climatekg.semanticclimate.org/entity/"
-        PropDirectBase = "https://dev-climatekg.semanticclimate.org/prop/direct/"
-        BasicAuth = $WebBasicAuth
-        UseSudo = $false
+        DbPass = $DEV_NEW_DB_PASS
+        EntityBase = "https://dev-climatekg.tibwiki.io/entity/"
+        PropDirectBase = "https://dev-climatekg.tibwiki.io/prop/direct/"
+        BasicAuth = $null
+        UseSudo = $true
     }
     [pscustomobject]@{
         Name = "TEST"
-        WikiUrl = "https://test-climatekg.semanticclimate.org/wiki/Main_Page"
-        QueryUrl = "https://test-climatekg.semanticclimate.org/query/"
-        SparqlUrl = "https://test-climatekg.semanticclimate.org/query/proxy/sparql"
+        WikiUrl = "https://test-climatekg.tibwiki.io/wiki/Main_Page"
+        QueryUrl = "https://test-climatekg.tibwiki.io/query/"
+        SparqlUrl = "https://test-climatekg.tibwiki.io/query/proxy/sparql"
         DbMode = "remote"
-        Host = "46.224.66.24"
-        User = "root"
+        Host = "climatekg11.test.service.tib.eu"
+        User = "worthingtons"
         DbContainer = "wikibase-mariadb"
         DbUser = "wikibase"
         DbName = "my_wiki"
-        DbPass = $TEST_DB_PASS
-        EntityBase = "https://test-climatekg.semanticclimate.org/entity/"
-        PropDirectBase = "https://test-climatekg.semanticclimate.org/prop/direct/"
-        BasicAuth = $WebBasicAuth
-        UseSudo = $false
+        DbPass = $TEST_NEW_DB_PASS
+        EntityBase = "https://test-climatekg.tibwiki.io/entity/"
+        PropDirectBase = "https://test-climatekg.tibwiki.io/prop/direct/"
+        BasicAuth = $null
+        UseSudo = $true
     }
     [pscustomobject]@{
         Name = "PROD"
-        WikiUrl = "https://prod-climatekg.semanticclimate.org/wiki/Main_Page"
-        QueryUrl = "https://prod-climatekg.semanticclimate.org/query/"
-        SparqlUrl = "https://prod-climatekg.semanticclimate.org/query/proxy/sparql"
+        WikiUrl = "https://climatekg.tibwiki.io/wiki/Main_Page"
+        QueryUrl = "https://climatekg.tibwiki.io/query/"
+        SparqlUrl = "https://climatekg.tibwiki.io/query/proxy/sparql"
         DbMode = "remote"
-        Host = "178.105.222.174"
-        User = "root"
+        Host = "climatekg21.service.tib.eu"
+        User = "worthingtons"
         DbContainer = "wikibase-mariadb"
         DbUser = "wikibase"
         DbName = "my_wiki"
-        DbPass = $PROD_DB_PASS
-        EntityBase = "https://prod-climatekg.semanticclimate.org/entity/"
-        PropDirectBase = "https://prod-climatekg.semanticclimate.org/prop/direct/"
-        BasicAuth = $WebBasicAuth
-        UseSudo = $false
+        DbPass = $PROD_NEW_DB_PASS
+        EntityBase = "https://climatekg.tibwiki.io/entity/"
+        PropDirectBase = "https://climatekg.tibwiki.io/prop/direct/"
+        BasicAuth = $null
+        UseSudo = $true
     }
-    # --- New TIB machines (staged validation - old envs above are the still-canonical ones) ---
+    # Legacy explicit entries retained for side-by-side checks if needed.
     [pscustomobject]@{
         Name = "DEV-NEW"
         WikiUrl = "https://dev-climatekg.tibwiki.io/wiki/Main_Page"

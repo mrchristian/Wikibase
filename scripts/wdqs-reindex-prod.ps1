@@ -31,13 +31,13 @@ $ErrorActionPreference = "Stop"
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-$PROD_HOST   = "178.105.222.174"
-$PROD_USER   = "root"
+$PROD_HOST   = "climatekg21.service.tib.eu"
+$PROD_USER   = "worthingtons"
 $SSH_KEY     = "C:\Users\$env:USERNAME\.ssh\id_wikibase_sync"
 if (-not (Test-Path $SSH_KEY)) {
     $SSH_KEY = "C:\Users\$env:USERNAME\.ssh\id_rsa"
 }
-$COMPOSE_CMD = "docker compose -f docker-compose.yml -f docker-compose.prod.yml"
+$COMPOSE_CMD = "sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml"
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -56,7 +56,7 @@ function Invoke-SSH([string]$cmd) {
 # ---------------------------------------------------------------------------
 Write-Host ""
 Write-Host "=== WDQS Full Re-index on PRODUCTION ===" -ForegroundColor Yellow
-Write-Host "Server : prod-climatekg.semanticclimate.org ($PROD_HOST)" -ForegroundColor Yellow
+Write-Host "Server : climatekg.tibwiki.io ($PROD_HOST)" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "This will:"
 Write-Host "  1. Stop wdqs-updater and wdqs containers"
@@ -106,9 +106,9 @@ Step "3/5  Clearing Blazegraph journal"
 
 # Discover the Docker volume name (typically wikibase_wdqs_data) dynamically
 # to avoid hardcoding the compose project prefix.
-$clearCmd = "WDQS_VOL=`$(docker volume ls -q --filter name=wdqs_data | head -1) && " +
+$clearCmd = "WDQS_VOL=`$(sudo docker volume ls -q --filter name=wdqs_data | head -1) && " +
             "echo Volume: `$WDQS_VOL && " +
-            "docker run --rm -v `${WDQS_VOL}:/wdqs/data alpine " +
+            "sudo docker run --rm -v `${WDQS_VOL}:/wdqs/data alpine " +
             "sh -c 'rm -f /wdqs/data/*.jnl && echo Journal cleared. Remaining: && ls /wdqs/data'"
 
 Invoke-SSH $clearCmd
@@ -122,7 +122,7 @@ Invoke-SSH "cd /opt/wikibase && $COMPOSE_CMD up -d wdqs"
 
 Write-Host "Waiting for wdqs to become healthy (up to 5 minutes)..."
 $waitCmd = "i=0; while [ `$i -lt 30 ]; do " +
-           "docker exec wikibase-wdqs curl --silent --fail localhost:9999/bigdata/namespace/wdq/sparql 2>/dev/null " +
+           "sudo docker exec wikibase-wdqs curl --silent --fail localhost:9999/bigdata/namespace/wdq/sparql 2>/dev/null " +
            "&& echo WDQS is ready && break; " +
            "i=`$((i+1)); echo Waiting `${i}/30...; sleep 10; done"
 Invoke-SSH $waitCmd
@@ -142,8 +142,8 @@ Write-Host ""
 Write-Host "=== Re-index started ===" -ForegroundColor Green
 Write-Host ""
 Write-Host "Monitor progress (Ctrl+C to stop watching -- does NOT stop the updater):"
-Write-Host "  ssh -i $SSH_KEY root@$PROD_HOST 'docker logs -f wikibase-wdqs-updater'" -ForegroundColor Cyan
+Write-Host "  ssh -i $SSH_KEY worthingtons@$PROD_HOST 'sudo docker logs -f wikibase-wdqs-updater'" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Verify SPARQL is returning results once complete:"
-Write-Host "  https://prod-climatekg.semanticclimate.org/query/proxy/sparql" -ForegroundColor Cyan
+Write-Host "  https://climatekg.tibwiki.io/query/proxy/sparql" -ForegroundColor Cyan
 Write-Host ""

@@ -13,7 +13,7 @@
 #   ssh root@<server-ip> 'bash -s' < scripts/deploy/deploy-dev.sh
 #
 # Required variables (set by wrapper before sourcing):
-#   WIKIBASE_DOMAIN   — public hostname (e.g. test-climatekg.semanticclimate.org)
+#   WIKIBASE_DOMAIN   — public hostname (e.g. test-climatekg.tibwiki.io)
 #   WIKIBASE_ENV      — environment label: dev | test | prod
 #   COMPOSE_FILE      — compose override filename (e.g. docker-compose.test.yml)
 #   ENV_TEMPLATE      — .env template filename   (e.g. .env.test.template)

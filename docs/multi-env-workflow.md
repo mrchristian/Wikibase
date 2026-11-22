@@ -18,6 +18,7 @@
 > | Backup scripts — see §12 | [`backup-local-db.ps1`](../scripts/backup/backup-local-db.ps1) |
 > | Verification script — see §10 | [`verify-env-sync.ps1`](../scripts/verify-env-sync.ps1) |
 > | WDQS maintenance — see §13 | [`wdqs-reindex-prod.ps1`](../scripts/wdqs-reindex-prod.ps1) |
+> | Patching & component versions — see §14 | Host OS / nginx CVE checks, container refresh, per-environment rollout order |
 > | Deploy scripts — see §6 | [`deploy.sh`](../scripts/deploy/deploy.sh) · [`deploy-dev.sh`](../scripts/deploy/deploy-dev.sh) · [`deploy-test.sh`](../scripts/deploy/deploy-test.sh) · [`deploy-prod.sh`](../scripts/deploy/deploy-prod.sh) |
 
 This document is the master reference for the 4-tier Docker DevOps workflow.
@@ -893,5 +894,141 @@ An item whose JSON still contains the retired `mywiki` sitelink breaks `Special:
 1. On the server, set `<group>` in `temp-mywiki-sites.xml` to `climatekg-wiki` (inside the container copy) and run `php maintenance/run.php importSites <file>`, then restart `wikibase`.
 2. `python scripts\remove-stale-sitelink.py --env <env> --site mywiki <Qid> --dry-run`, then without `--dry-run`.
 3. Restart `wikibase-sitelinks-init` so the `sites` table is normalised again, then reload the item into WDQS with `--ids <Qid>`.
+
+---
+
+## 14. Patching & Component Versions
+
+What runs where, how to check it, and the procedure used for the 2026-11-22 refresh of LOCAL -> DEV -> TEST -> PROD. Run all remote commands on the server in `/opt/wikibase`, with `DC="sudo docker compose -f docker-compose.yml -f docker-compose.<env>.yml"`.
+
+### 14.1 Components and who patches them
+
+| Component | Where it lives | Patched by | Check version |
+|---|---|---|---|
+| Host OS, kernel, Docker, **host nginx** | each TIB server (Debian 13 trixie) | `apt` on the host (reboot for kernel) | `dpkg -l nginx`, `uname -r`, `sudo docker version` |
+| nginx reverse proxy (port 80, Basic Auth on DEV/TEST) | host | Debian security package | `dpkg -l nginx` (the binary is in `/usr/sbin`, not on a user's `PATH`: use `sudo nginx -v`) |
+| MediaWiki + Wikibase + Apache + PHP | `wikibase` container (`wikibase-climatekg`, built on `wikibase/wikibase:mw1.46.2`) | rebuild image (`build --pull`) | `api.php?action=query&meta=siteinfo`, `docker exec wikibase php -v` |
+| Query UI nginx | `wikibase-wdqs-frontend` container (built on `wikibase/wdqs-frontend:2`) | rebuild image (`build --pull`) | `docker exec wikibase-wdqs-frontend nginx -v` |
+| Blazegraph, OpenSearch, MariaDB | `wdqs`, `wdqs-updater`, `opensearch`, `mariadb` containers | pull a newer image tag | `docker images` |
+| TLS termination (and any HTTP/2) | **TIB reverse proxy in front of the hosts** | TIB, not us | ask TIB |
+
+The containers do **not** share anything with the host: patching host nginx does not touch the frontend container's nginx, and vice versa. Containers are only updated by rebuilding or pulling images, never by `apt` on the host.
+
+### 14.2 Checking a CVE against our nginx (example: CVE-2026-123007)
+
+CVE-2026-123007 (HTTP/2 flow-control memory corruption) lists nginx 1.9.5-1.31.8 as vulnerable and 1.30.7 / 1.31.9 as fixed. Debian does not move to those versions: it **backports** the fix, so a 1.26.3 host can be safe. Check three things:
+
+1. **Host package** is at or above the fixed Debian version. Source: `https://security-tracker.debian.org/tracker/<CVE-ID>`. For this CVE, trixie is fixed in `nginx 1.26.3-3+deb13u11` (DSA-6642-1); `deb13u9` and `deb13u10` are vulnerable.
+   ```sh
+   dpkg -l nginx nginx-common | awk '/^ii/ {print $2, $3}'
+   zcat /usr/share/doc/nginx/changelog.Debian.gz | grep -n <CVE-ID>   # patch listed = backported
+   ```
+2. **The running process uses that package**: it was started after the upgrade (`ps -o lstart -C nginx`; `ls -l /proc/<master-pid>/exe` must not say `(deleted)`). Restart nginx if not.
+3. **Is the vulnerable feature reachable?** Our host config only has `listen 80;` (no `http2`, no TLS), and HTTP/2 is terminated by the TIB proxy upstream of us:
+   ```sh
+   sudo nginx -T | grep -n -E 'listen|http2'
+   ```
+
+The frontend container ships its own nginx (1.30.7 at the time of writing, a fixed upstream release); `build --pull` is what refreshes it. Container ports 8080/8081/9999 are bound to `127.0.0.1` only, so everything external goes through the host nginx.
+
+> The TIB reverse proxy is outside our control; ask TIB which nginx version it runs.
+
+### 14.3 Procedure per environment
+
+Order: **LOCAL -> DEV -> TEST -> PROD**. Verify each before moving to the next. A one-off refresh on LOCAL can use [`safe-local-update.ps1`](../scripts/deploy/safe-local-update.ps1) (§Safe Local Update).
+
+**1. Preflight (read-only)** on the server:
+```sh
+git status --short; git log --oneline -1          # sudo; note stashes: git stash list (do NOT drop)
+df -h /                                            # need ~2 GB free for the dump + image rebuild
+sudo docker ps -a; sudo docker volume ls           # all 6 volumes must exist
+dpkg -l nginx | awk '/^ii/ {print $3}'; systemctl is-active nginx; systemctl is-enabled nginx
+[ -f /var/run/reboot-required ] && echo REBOOT REQUIRED
+sudo nginx -t                                      # config must pass before it is ever started
+```
+
+**2. OS patching + reboot** (containers may be stopped or running; `restart: unless-stopped` brings running ones back):
+```sh
+sudo apt update && sudo apt upgrade -y
+dpkg -l nginx | awk '/^ii/ {print $3}'             # must be the fixed version
+sudo reboot
+```
+If `unattended-upgrades` holds the apt lock, wait and retry. Do not run several rapid SSH connections right after a reboot (the server may refuse with `kex_exchange_identification`; wait ~20 s).
+
+**3. Backup first** (MariaDB only, nothing else needs to be running):
+```sh
+$DC up -d mariadb
+TS=$(date +%Y%m%d_%H%M%S)
+sudo docker exec wikibase-mariadb sh -c 'mysqldump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --single-transaction --databases "$MYSQL_DATABASE" --result-file=/tmp/pre-update.sql'
+sudo docker cp wikibase-mariadb:/tmp/pre-update.sql ~/<env>_pre_upgrade_$TS.sql
+sudo docker exec wikibase-mariadb rm -f /tmp/pre-update.sql
+ls -l ~/<env>_pre_upgrade_$TS.sql                  # ~900 MB; 0 bytes = failed, STOP
+tail -c 200 ~/<env>_pre_upgrade_$TS.sql | grep 'Dump completed'
+sudo docker tag wikibase-climatekg:latest wikibase-climatekg:pre-update-$TS    # rollback image
+```
+Never redirect mysqldump with `>` from Windows PowerShell (UTF-16 corruption); always `--result-file` inside the container.
+
+**4. Deploy**
+```sh
+sudo git pull --ff-only
+$DC build --pull
+$DC up -d --no-build
+```
+`build --pull` pulls fresh base layers for the two custom images (`wikibase-climatekg`, `wikibase-wdqs-frontend-custom`). It does **not** retag `wikibase/wikibase:mw1.46.2`, which `wikibase-sitelinks-init` uses; refresh that with `sudo docker pull wikibase/wikibase:mw1.46.2`.
+
+**5. Verify**
+```sh
+$DC ps                                                                  # all healthy
+sudo docker exec wikibase php maintenance/run.php update --quick | tail -3    # nothing pending
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/wiki/Main_Page
+sudo docker logs wikibase --since 15m 2>&1 | grep -c -E 'Fatal|Exception'    # 0
+```
+Then compare before/after counts (pages, images, items in namespace 120, users) and check WDQS against the database:
+```sparql
+# chapters: expect 88 (host-independent, works on every environment)
+SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s ?p ?o . FILTER(REGEX(STR(?p),"/prop/direct/P1$") && REGEX(STR(?o),"/entity/Q6$")) }
+```
+Do not count chapters with a hard-coded `http://localhost:8080/...` prefix on remote hosts: their concept URI is `https://<env>-climatekg.tibwiki.io`, so it returns 0. Entities with `schema:version` include properties (items in the database + 30 properties).
+
+If the stack was stopped for days, check the `recentchanges` window: entity edits after the WDQS updater's last position need a partial fill (§13); if there are none, no reindex is needed.
+
+**6. Make it reachable.** After the stack is healthy, the host nginx may be `inactive` and `disabled` (it was on all three hosts). Back up `/etc/nginx/sites-available/wikibase`, run `sudo nginx -t`, then:
+```sh
+sudo systemctl enable --now nginx
+```
+Common fault: a hand-applied SPARQL write-block patch applied twice gives `"limit_except" directive is duplicate` and `nginx -t` fails; remove the duplicated line and re-test before starting.
+
+Checks after starting (Host header test locally, then from outside):
+
+| Check | DEV / TEST | PROD |
+|---|---|---|
+| `GET /wiki/Main_Page`, `/query/` without credentials | 401 (Basic Auth) | 200 |
+| same, with the Basic Auth login (`WEB_BASIC_AUTH_*` in `.env`) | 200 | n/a |
+| `POST /query/proxy/sparql` (`update=x`) | **403** | **403** |
+| anonymous rights (`meta=userinfo&uiprop=rights`) | read only | read only, no `createaccount` / `edit` |
+
+**7. PROD only: the login restriction.** [`LocalSettings.restrict-login.php`](../LocalSettings.restrict-login.php) is mounted in `docker-compose.prod.yml`. After every PROD deploy confirm it is active: `Special:CreateAccount` shows "you do not have permission" for a logged-out visitor, the `ClimateKGAdminOnlyLogin` pre-auth provider is registered, and the user count is unchanged. Rollback of the restriction = remove the mount line and `up -d wikibase`.
+
+### 14.4 Rollback
+
+```sh
+sudo docker tag wikibase-climatekg:pre-update-<TS> wikibase-climatekg:latest
+$DC up -d --no-build
+# only if the database itself was damaged: restore ~/<env>_pre_upgrade_<TS>.sql via docker cp + mysql source inside the container
+```
+Packages are not rolled back; fix forward. `update.php` is additive, so an image rollback normally needs no database restore.
+
+### 14.5 Housekeeping after a rollout
+
+- Remove the unused `wikibase/wikibase:mw1.45.0` image (2.9 GB) and, after a few days, the dump files in the home directory of each host.
+- Keep the git stashes on the servers (`git stash list`); do not `git stash drop` without checking them.
+- Basic Auth credentials for DEV/TEST are still hard-coded in the deploy scripts and should be rotated and moved to `.env`.
+- If you used the Git Bash SSH agent from the workstation, stop it: `SSH_AUTH_SOCK=/tmp/ckg-agent.sock ssh-agent -k`.
+
+### 14.6 Rollout log
+
+| Date | Change | Environments |
+|---|---|---|
+| 2026-11-22 | Containers rebuilt on refreshed `mw1.46.2` (= 8.3.0) and `wdqs-frontend` 2.2.2 (nginx 1.30.7); code `2f06914`; host `nginx 1.26.3-3+deb13u11` (CVE-2026-123007); TEST/PROD apt upgrade + reboot | LOCAL, DEV, TEST, PROD |
 
 

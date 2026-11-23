@@ -7,9 +7,9 @@
 			"uri": "https://dev-climatekg.tibwiki.io/w/api.php"
 		},
 		"examples": {
-			"server": "https://www.wikidata.org/",
-			"endpoint": "api/rest_v1/page/html/",
-			"pageTitle": "Wikidata:SPARQL_query_service/queries/examples",
+			"server": "https://dev-climatekg.tibwiki.io/",
+			"apiPath": "w/api.php",
+			"pageTitle": "Project:SPARQL/examples",
 			"pagePathElement": "wiki/"
 		},
 		"urlShortener": "tinyurl",

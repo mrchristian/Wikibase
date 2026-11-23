@@ -11,6 +11,7 @@
 > | `docs/server-admin.md` | Server resource management — disk, Docker logs, maintenance |
 > | `docs/sync-guide.md` | Background reference — sync strategy options (context only) |
 > | `docs/p5-url-update-guide.md` | P5 (Wiki URL) update — applying canonical URLs to Chapter items across all environments |
+> | `docs/url-shortener.md` | URLShortener + QR setup (LOCAL first), optional WDQS Query UI short links, reusable pattern for other Wikibase instances |
 > | `scripts/deploy/switch-git-remote.sh` | Points a server clone's `origin` at TIB GitLab — see §3 |
 > | `docs/temporary-web-password-protection.md` | Temporary web access gate (Basic Auth) for DEV/TEST/PROD, including rollback |
 > | Sync scripts — see §4 | [`sync-local-to-dev.ps1`](../scripts/legacy/sync/sync-local-to-dev.ps1) · [`sync-local-to-test.ps1`](../scripts/legacy/sync/sync-local-to-test.ps1) · [`sync-dev-to-test.ps1`](../scripts/legacy/sync/sync-dev-to-test.ps1) · [`sync-dev-to-prod.ps1`](../scripts/legacy/sync/sync-dev-to-prod.ps1) · [`sync-test-to-prod.ps1`](../scripts/legacy/sync/sync-test-to-prod.ps1) · [`pull-from-dev.ps1`](../scripts/legacy/sync/pull-from-dev.ps1) |

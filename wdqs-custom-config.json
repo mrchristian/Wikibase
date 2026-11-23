@@ -7,9 +7,9 @@
 			"uri": "http://localhost:8080/w/api.php"
 		},
 		"examples": {
-			"server": "https://www.wikidata.org/",
-			"endpoint": "api/rest_v1/page/html/",
-			"pageTitle": "Wikidata:SPARQL_query_service/queries/examples",
+			"server": "http://localhost:8080/",
+			"apiPath": "w/api.php",
+			"pageTitle": "Project:SPARQL/examples",
 			"pagePathElement": "wiki/"
 		},
 		"urlShortener": "tinyurl",

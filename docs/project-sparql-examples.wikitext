@@ -1,0 +1,143 @@
+== ClimateKG datasets ==
+
+=== Corpus dataset sample (100) ===
+<syntaxhighlight lang="sparql">
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?item ?itemLabel ?type ?typeLabel
+WHERE {
+  ?instanceOfEntity rdfs:label "Instance of"@en ;
+                    wikibase:directClaim ?instanceOfProp .
+
+  ?item ?instanceOfProp ?type .
+  ?type rdfs:label ?typeLabel .
+  FILTER(LANG(?typeLabel) = "en")
+  FILTER(STR(?typeLabel) IN (
+    "Report Series",
+    "Work",
+    "Report",
+    "Text Division",
+    "Chapter"
+  ))
+
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+}
+ORDER BY ?typeLabel ?itemLabel
+LIMIT 100
+</syntaxhighlight>
+
+=== Authors dataset sample (100) ===
+<syntaxhighlight lang="sparql">
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?item ?itemLabel ?firstName ?lastName ?affiliation
+WHERE {
+  ?instanceOfEntity rdfs:label "Instance of"@en ;
+                    wikibase:directClaim ?instanceOfProp .
+  ?authorType rdfs:label "Author"@en .
+
+  ?item ?instanceOfProp ?authorType .
+
+  ?firstNameEntity rdfs:label "first name"@en ;
+                   wikibase:directClaim ?firstNameProp .
+  ?lastNameEntity rdfs:label "last name"@en ;
+                  wikibase:directClaim ?lastNameProp .
+  ?affiliationEntity rdfs:label "affiliation"@en ;
+                     wikibase:directClaim ?affiliationProp .
+
+  OPTIONAL { ?item ?firstNameProp ?firstName }
+  OPTIONAL { ?item ?lastNameProp ?lastName }
+  OPTIONAL { ?item ?affiliationProp ?affiliation }
+
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+}
+ORDER BY ?itemLabel
+LIMIT 100
+</syntaxhighlight>
+
+=== Bibliographic dataset sample (100) ===
+<syntaxhighlight lang="sparql">
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?item ?itemLabel ?typeLabel ?doi ?openAlex ?publisher
+WHERE {
+  ?instanceOfEntity rdfs:label "Instance of"@en ;
+                    wikibase:directClaim ?instanceOfProp .
+  ?doiEntity rdfs:label "DOI"@en ;
+             wikibase:directClaim ?doiProp .
+  ?openAlexEntity rdfs:label "OPENALEX"@en ;
+                  wikibase:directClaim ?openAlexProp .
+  ?publisherEntity rdfs:label "Publisher"@en ;
+                   wikibase:directClaim ?publisherProp .
+
+  OPTIONAL { ?item ?instanceOfProp ?type . }
+  OPTIONAL {
+    ?type rdfs:label ?typeLabel .
+    FILTER(LANG(?typeLabel) = "en")
+  }
+  OPTIONAL { ?item ?doiProp ?doi }
+  OPTIONAL { ?item ?openAlexProp ?openAlex }
+  OPTIONAL { ?item ?publisherProp ?publisher }
+
+  FILTER(BOUND(?doi) || BOUND(?openAlex))
+
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+}
+ORDER BY ?itemLabel
+LIMIT 100
+</syntaxhighlight>
+
+=== Acronyms dataset sample (100) ===
+<syntaxhighlight lang="sparql">
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?item ?itemLabel ?partOf ?partOfLabel
+WHERE {
+  ?instanceOfEntity rdfs:label "Instance of"@en ;
+                    wikibase:directClaim ?instanceOfProp .
+  ?partOfEntity rdfs:label "Part of"@en ;
+                wikibase:directClaim ?partOfProp .
+  ?acronymType rdfs:label "Acronym"@en .
+
+  ?item ?instanceOfProp ?acronymType .
+  OPTIONAL { ?item ?partOfProp ?partOf }
+
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+}
+ORDER BY ?itemLabel
+LIMIT 100
+</syntaxhighlight>
+
+=== Glossary dataset sample (100) ===
+<syntaxhighlight lang="sparql">
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?item ?itemLabel ?definition ?partOf ?partOfLabel
+WHERE {
+  ?instanceOfEntity rdfs:label "Instance of"@en ;
+                    wikibase:directClaim ?instanceOfProp .
+  ?definitionEntity rdfs:label "Definition"@en ;
+                    wikibase:directClaim ?definitionProp .
+  ?partOfEntity rdfs:label "Part of"@en ;
+                wikibase:directClaim ?partOfProp .
+
+  ?glossaryType rdfs:label "Category"@en .
+  ?item ?instanceOfProp ?glossaryType .
+  ?item ?definitionProp ?definition .
+  OPTIONAL { ?item ?partOfProp ?partOf }
+
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
+}
+ORDER BY ?itemLabel
+LIMIT 100
+</syntaxhighlight>

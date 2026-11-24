@@ -7,6 +7,7 @@ The format is based on Keep a Changelog, and this project follows semantic-style
 ## [Unreleased]
 
 ### Added
+- Query UI short links (query link, result link, embed) now use the wiki's own UrlShortener: new `local` provider patched into the WDQS frontend by `scripts/wdqs-frontend/patch-urlshortener.sh`; all `wdqs-custom-config*.json` set `"urlShortener": "local"`. See `docs/url-shortener.md` Step 6.
 - Added `LICENCE` with GNU General Public License v3.0 text.
 - Added `CHANGELOG.md` to track project changes.
 - Added `LocalSettings.restrict-login.php` (mounted by `docker-compose.prod.yml` only): no self-registration, and login limited to `sysop`/`bureaucrat`/`interface-admin` via an AuthManager pre-authentication provider.
@@ -17,6 +18,7 @@ The format is based on Keep a Changelog, and this project follows semantic-style
 - Added `scripts/remove-stale-sitelink.py` to remove a retired sitelink site id (e.g. `mywiki`) from item JSON via `wbeditentity`.
 
 ### Changed
+- WDQS frontend config is now mounted at `/config/wdqs-frontend-config.json:ro` in `docker-compose.{dev,test,prod,import}.yml` (was `custom-config.json`, which the image entrypoint overwrote on every start); `Dockerfile.wdqs-frontend` bakes the LOCAL config at the same path. `LocalSettings.urlshortener.php` allows `localhost:8081` when `$wgServer` is localhost.
 - `scripts/deploy/deploy.sh` `REPO_URL` now defaults to TIB GitLab (override with `REPO_URL=...`).
 - `scripts/deploy/init-sitelinks.sh` is idempotent for duplicate `mywiki` sitelinks (`UPDATE IGNORE` + delete leftovers) and upserts the interwiki row.
 

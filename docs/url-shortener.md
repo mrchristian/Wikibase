@@ -120,20 +120,24 @@ $wgUrlShortenerTemplate = '/r/$1';
 
 For ClimateKG local Docker setup, this is easiest when you have a single reverse proxy serving both wiki and query paths.
 
-## Step 6 (Optional): WDQS Query UI "Short URL to this page"
+## Step 6: WDQS Query UI "Short URL" (implemented)
 
-The WDQS frontend supports built-in providers (`tinyurl`, `wmf`, `wikibeta`) and does not natively target your own wiki API.
+The upstream Query UI only has `tinyurl`, `wmf` and `wikibeta` providers. This repo adds a `local` provider that calls `action=shortenurl` on this wiki (`api.wikibase.uri` from the config). It is used by every short link in the UI (query link, result link, embed view).
 
-To use your own URLShortener from Query UI, keep the corpus-mute pattern:
+How it is wired:
 
-1. Patch `init.mjs` and `embedInit.mjs` to add a local provider.
-2. Configure `"urlShortener": "local"` in `wdqs-custom-config*.json`.
-3. Recreate `wdqs-frontend`.
+1. [`scripts/wdqs-frontend/patch-urlshortener.sh`](../scripts/wdqs-frontend/patch-urlshortener.sh) patches `init.mjs` and `embedInit.mjs` during `docker build` ([`Dockerfile.wdqs-frontend`](../Dockerfile.wdqs-frontend)). The build fails if an upstream anchor changes.
+2. All `wdqs-custom-config*.json` files set `"urlShortener": "local"`.
+3. The image entrypoint copies `/config/wdqs-frontend-config.json` to `custom-config.json` on every start, so the per-environment config is mounted (read-only) at that path in `docker-compose.{dev,test,prod,import}.yml`, and baked in at the same path for LOCAL. (Mounting over `custom-config.json` let the entrypoint overwrite the host file.)
+4. LOCAL is cross-origin (Query UI `:8081`, wiki `:8080`): the request uses `origin=*` (anonymous CORS), and `LocalSettings.urlshortener.php` sets `$wgUrlShortenerAllowArbitraryPorts = true` when `$wgServer` is `localhost`, otherwise UrlShortener rejects `localhost:8081`. Remote envs are same-origin (`/query/` and `/w/api.php` on one host), so nothing extra is needed.
 
-Important for ClimateKG LOCAL:
-- Query UI is at `localhost:8081`, wiki API at `localhost:8080`.
-- This is cross-origin.
-- Either serve Query UI from the same origin/path as the wiki (recommended) or explicitly allow CORS for the API endpoint.
+Roll out: push, `git pull --ff-only` on the host, then `$DC build wdqs-frontend wikibase` and `$DC up -d` (compose mount path changed, so the frontend container must be recreated). Check with:
+
+```powershell
+curl -s -X POST "https://<host>/w/api.php" --data-urlencode "action=shortenurl" --data-urlencode "format=json" --data-urlencode "url=https://<host>/query/#SELECT%20*%20WHERE%20%7B%3Fs%20%3Fp%20%3Fo%7D%20LIMIT%2010"
+```
+
+Then in the Query UI run a query and use **Link > Short URL to this query** / **Short URL to result**.
 
 ## DEV/TEST/PROD Rollout Notes
 

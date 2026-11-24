@@ -50,7 +50,7 @@ services:
       WDQS_PUBLIC_URL: "/query/proxy/sparql"
       WIKIBASE_PUBLIC_URL: "https://${WIKIBASE_DOMAIN}/w/api.php"
     volumes:
-      - ./${WDQS_CONFIG_FILE:-wdqs-custom-config.dev.json}:/usr/share/nginx/html/custom-config.json
+      - ./${WDQS_CONFIG_FILE:-wdqs-custom-config.dev.json}:/config/wdqs-frontend-config.json:ro
 
   wikibase-sitelinks-init:
     environment:

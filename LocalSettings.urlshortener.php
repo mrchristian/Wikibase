@@ -12,3 +12,10 @@ $wgUrlShortenerUrlSizeLimit = 8000;
 
 // Always generate QR codes for the shortened URL variant.
 $wgUrlShortenerQrCodeShortenLimit = 0;
+
+// LOCAL only: the Query UI runs on localhost:8081 while the wiki is on :8080,
+// and UrlShortener rejects non-standard ports unless explicitly allowed.
+// Remote environments serve the Query UI on the wiki host (443), so need nothing.
+if ( parse_url( $wgServer, PHP_URL_HOST ) === 'localhost' ) {
+	$wgUrlShortenerAllowArbitraryPorts = true;
+}

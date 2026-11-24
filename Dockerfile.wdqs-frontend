@@ -1,4 +1,10 @@
 FROM wikibase/wdqs-frontend:2
 
 COPY wdqs-frontend-nginx.conf /templates/nginx-default.conf.template
-COPY wdqs-custom-config.json /usr/share/nginx/html/custom-config.json
+# The image entrypoint copies /config/wdqs-frontend-config.json to custom-config.json at start,
+# so ship the config there (remote envs bind-mount their own file at the same path).
+COPY wdqs-custom-config.json /config/wdqs-frontend-config.json
+
+# "local" URL shortener provider (MediaWiki UrlShortener) for the Query UI
+COPY scripts/wdqs-frontend/patch-urlshortener.sh /tmp/patch-urlshortener.sh
+RUN sed -i 's/\r$//' /tmp/patch-urlshortener.sh && sh /tmp/patch-urlshortener.sh && rm /tmp/patch-urlshortener.sh

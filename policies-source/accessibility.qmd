@@ -6,7 +6,7 @@ Status of the declaration: 10.11.2026
 
 Information about the accessibility of these web pages in accordance with § 9b NBGG and about related contact options.
 
-This accessibility statement applies to <https://nfdi4culture.github.io/Baldessari/> and its subpages.
+This accessibility statement applies to [ClimateKG](https://climatekg.tib.eu), [ClimateKG Data Bench](https://tibhannover.github.io/ClimateKG-Data-Bench/), and their subpages.
 
 These web pages are compatible with the requirements of the harmonized European standard EN 301 549 V2.1.2 (08-2018) and WCAG 2.1 (Web Content Accessibility Guidelines).
 

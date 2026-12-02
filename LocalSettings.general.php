@@ -45,6 +45,10 @@ if ( file_exists( "$IP/extensions/MobileFrontend/extension.json" ) ) {
 	$wgMFAutodetectMobileView = true;
 	$wgMFShowMobileViewToTablets = true;
 	$wgMFVaryOnUA = true;
+
+	# Mobile view (Minerva): show article section headings expanded by default instead of collapsed.
+	# Users can still change this in their mobile preferences.
+	$wgDefaultUserOptions['mf-expand-sections'] = 1;
 }
 
 # Permissions hardening: anonymous visitors are read-only.
@@ -121,6 +125,11 @@ $wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin 
 			'#footer-places{display:flex;flex-wrap:wrap;}' .
 			'#footer-places-about{display:inline-block !important;order:-1;}'
 		);
+	}
+
+	# Desktop (Vector 2022): hide the Disclaimers footer item (the hook can only add items, not remove them).
+	if ( $skin->getSkinName() === 'vector-2022' ) {
+		$out->addInlineStyle( '#footer-places-disclaimers{display:none !important;}' );
 	}
 
 	if ( $skin->getSkinName() === 'minerva' ) {

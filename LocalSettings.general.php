@@ -10,7 +10,8 @@ $wgLogos = [
 ];
 
 # Desktop uses Vector 2022; the mobile view (MobileFrontend) uses Minerva via $wgMFDefaultSkinClass below.
-$wgDefaultSkin = 'vector-2022';
+# On localhost only, Minerva is also the desktop skin (remote environments keep Vector 2022).
+$wgDefaultSkin = str_contains( (string)getenv( 'MW_WG_SERVER' ), 'localhost' ) ? 'minerva' : 'vector-2022';
 
 # OpenSearch / CirrusSearch backend wiring for the local Wikibase stack.
 # These extensions are present in the WBS image and need to be enabled explicitly.

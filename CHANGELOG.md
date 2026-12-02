@@ -7,6 +7,7 @@ The format is based on Keep a Changelog, and this project follows semantic-style
 ## [Unreleased]
 
 ### Added
+- Minerva desktop view now has the UrlShortener "Get shortened URL" (short link + QR code) entry in the page-actions "More" menu, same as the mobile view: `SkinTemplateNavigation::Universal` hook in `LocalSettings.general.php`, guarded to the `minerva` skin.
 - Query UI short links (query link, result link, embed) now use the wiki's own UrlShortener: new `local` provider patched into the WDQS frontend by `scripts/wdqs-frontend/patch-urlshortener.sh`; all `wdqs-custom-config*.json` set `"urlShortener": "local"`. See `docs/url-shortener.md` Step 6.
 - Added `LICENCE` with GNU General Public License v3.0 text.
 - Added `CHANGELOG.md` to track project changes.

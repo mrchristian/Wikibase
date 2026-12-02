@@ -146,6 +146,31 @@ $wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin 
 	}
 };
 
+# Minerva desktop: add the UrlShortener "Get shortened URL" (short link + QR code) entry to the page-actions
+# overflow menu. The extension only adds it when MobileFrontend's mobile view is active, so Minerva used as
+# the desktop skin would otherwise lack it. Same item and icon as the mobile view; the extension's
+# ext.urlShortener.toolbar module (already loaded on all pages) opens the short link + QR code dialog.
+$wgHooks['SkinTemplateNavigation::Universal'][] = static function ( $sktemplate, array &$links ) {
+	if (
+		$sktemplate->getSkinName() !== 'minerva'
+		|| !\ExtensionRegistry::getInstance()->isLoaded( 'UrlShortener' )
+		|| $sktemplate->getTitle()->isSpecial( 'UrlShortener' )
+		|| !$sktemplate->getAuthority()->isAllowed( 'urlshortener-create-url' )
+	) {
+		return;
+	}
+
+	$query = $sktemplate->getRequest()->getQueryValues();
+	unset( $query['title'] );
+	$fullUrl = $sktemplate->getTitle()->getFullURL( $query, false, PROTO_CANONICAL );
+
+	$links['actions']['urlshortener'] = [
+		'icon' => 'qrCode',
+		'href' => \MediaWiki\SpecialPage\SpecialPage::getTitleFor( 'UrlShortener' )->getLocalURL( [ 'url' => $fullUrl ] ),
+		'text' => $sktemplate->msg( 'urlshortener-toolbox' )->plain(),
+	];
+};
+
 # Increase multi-language string length limit so full definitions fit in descriptions.
 # Default is 250; raising to 2500 accommodates the longest IPCC glossary entry (~2103 chars).
 $wgWBRepoSettings['string-limits']['multilang']['length'] = 2500;

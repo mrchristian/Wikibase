@@ -10,9 +10,9 @@ $wgLogos = [
 ];
 
 # Desktop uses Vector 2022; the mobile view (MobileFrontend) uses Minerva via $wgMFDefaultSkinClass below.
-# On localhost and DEV, Minerva is also the desktop skin (TEST/PROD keep Vector 2022).
+# On localhost, DEV and TEST, Minerva is also the desktop skin (PROD keeps Vector 2022).
 $mwServer = (string)getenv( 'MW_WG_SERVER' );
-$wgDefaultSkin = ( str_contains( $mwServer, 'localhost' ) || str_contains( $mwServer, 'dev-climatekg' ) ) ? 'minerva' : 'vector-2022';
+$wgDefaultSkin = ( str_contains( $mwServer, 'localhost' ) || str_contains( $mwServer, 'dev-climatekg' ) || str_contains( $mwServer, 'test-climatekg' ) ) ? 'minerva' : 'vector-2022';
 unset( $mwServer );
 
 # OpenSearch / CirrusSearch backend wiring for the local Wikibase stack.

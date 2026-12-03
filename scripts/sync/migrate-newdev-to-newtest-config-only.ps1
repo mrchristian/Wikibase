@@ -147,6 +147,7 @@ Step "3/4  Refreshing wikibase services on new-TEST"
 
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
 cd ${DST_REMOTE_DIR}
+sudo $DST_COMPOSE build wikibase
 sudo $DST_COMPOSE up -d wikibase wikibase-sitelinks-init
 sudo $DST_COMPOSE restart wikibase-sitelinks-init
 sleep 20

@@ -85,11 +85,13 @@ OK "new-DEV repository updated"
 Step "3/4  Refreshing wikibase services on new-DEV"
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
 cd ${DST_REMOTE_DIR}
-sudo $DST_COMPOSE build wikibase
-sudo $DST_COMPOSE up -d wikibase wikibase-sitelinks-init
+sudo $DST_COMPOSE build wikibase wdqs-frontend
+sudo $DST_COMPOSE up -d wikibase wikibase-sitelinks-init wdqs-frontend
 sudo $DST_COMPOSE restart wikibase-sitelinks-init
 sleep 20
 sudo $DST_COMPOSE restart wikibase
+sleep 20
+sudo $DST_COMPOSE exec -T wikibase php maintenance/run.php update --quick
 "@ -replace "`r`n", "`n")
 if ($LASTEXITCODE -ne 0) { Die "Service refresh failed on new-DEV." }
 OK "wikibase-sitelinks-init and wikibase refreshed on new-DEV"

@@ -13,7 +13,9 @@ markup; it never needs to know any counts.
 
 The block sits between <!-- ckg-dashboard:start --> and <!-- ckg-dashboard:end -->.
 A re-run replaces only that block. The rest of the Main Page is never touched. A new
-block is inserted at the TOP of the page, after __NOTOC__ if there is one.
+block is inserted as the SECOND row: after the intro row (heading + AR6 graph) and before
+<div class="climatekg-home-grid"> (the three cards). If that grid is not found it goes at the
+top of the page, after __NOTOC__ if there is one.
 
 Credentials come from C:\\Wikibase\\.env (never printed): WB_PASSWORD, DEV_MW_ADMIN_PASS,
 TEST_MW_ADMIN_PASS, PROD_MW_ADMIN_PASS; WEB_BASIC_AUTH_USER/PASS for DEV/TEST.
@@ -31,6 +33,7 @@ PANELS = ROOT / "docs" / "dashboard-panels.wikitext"
 PAGE = "Main_Page"
 START = "<!-- ckg-dashboard:start -->"
 END = "<!-- ckg-dashboard:end -->"
+GRID = '<div class="climatekg-home-grid">'
 
 ENVS = {
     "local": {"host": "http://localhost:8080", "label": "LOCAL", "password_env": "WB_PASSWORD", "basic": False},
@@ -64,6 +67,11 @@ def merge(current, block):
         # the spacing is the same on every run.
         pattern = re.compile(re.escape(START) + r".*?" + re.escape(END) + r"[ \t]*\n?", re.S)
         current = pattern.sub("", current)
+    grid = current.find(GRID)
+    if grid != -1:
+        new = current[:grid].rstrip("\n") + "\n\n" + block + "\n" + current[grid:]
+        where = "as the second row (before the card grid)"
+        return new, ("replace the existing dashboard block " if had_block else "insert the block ") + where
     m = re.match(r"\s*__NOTOC__[ \t]*\n", current)
     if m:
         # No blank line between __NOTOC__ and the block: a blank line plus the HTML comment

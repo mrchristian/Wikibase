@@ -1,6 +1,6 @@
 # Home page dashboard (count panels)
 
-Six count panels at the top of the Main Page: **Chapters, Authors, Glossary terms, Acronyms, Images, IPCC words**. (Reports was removed on 2026-12-04; the seven reports are listed by title under "Policymakers" instead. "IPCC pages" was replaced by the word count the same day.) Five are live; **IPCC words is a stored number** that must be refreshed with a script (see below). Same idea as the CPS wiki (`https://cps.tibwiki.io/wiki/Main_Page`, repo `C:\gitlab\cps-deploy-1`, files `config/mediawiki/resources/cps-dashboard.{css,js}` and the hook in `config/mediawiki/Extensions.php`), adapted to ClimateKG.
+Six count panels as the second row of the Main Page (row 1 = the "ClimateKG is a knowledge graph for the IPCC's Sixth Assessment Report (AR6)" heading with the AR6 graph; row 3 = the three cards). `apply-dashboard-panels.py` inserts the block just before `<div class="climatekg-home-grid">`: **Chapters, Authors, Glossary terms, Acronyms, Images, IPCC words**. (Reports was removed on 2026-12-04; the seven reports are listed by title under "Policymakers" instead. "IPCC pages" was replaced by the word count the same day.) Five are live; **IPCC words is a stored number** that must be refreshed with a script (see below). Same idea as the CPS wiki (`https://cps.tibwiki.io/wiki/Main_Page`, repo `C:\gitlab\cps-deploy-1`, files `config/mediawiki/resources/cps-dashboard.{css,js}` and the hook in `config/mediawiki/Extensions.php`), adapted to ClimateKG.
 
 | | |
 |---|---|
@@ -93,6 +93,17 @@ The Main Page intro ("ClimateKG is a knowledge graph for the IPCC's Sixth Assess
 - **Query:** [`docs/sparql/ar6-reports-graph.rq`](sparql/ar6-reports-graph.rq) (LOCAL prefixes). The script builds the same query at run time from the host-specific entity/property URLs in `mw.config` (`wgClimateKGDashboard`: `entityBase`, `propBase`, `queryUi`), so it works unchanged on DEV/TEST/PROD.
 - **Rendering:** an `<iframe>` of the Query UI `embed.html#<query>` (graph view), on LOCAL `http://localhost:8081`, on remotes `/query/embed.html`. A small "Open in Query Service" link below opens the full query. The graph does not need the six count panels (it works even if they are absent).
 - **Rollout:** CSS/JS only, travels with the config-only deploy. No wiki content change is needed.
+
+## ER model in the "Scientists" card
+
+A simple entity-relationship diagram of the top-level items sits in the **Scientists** card, above the "Access Data" button. It shows only the eight top-level types: `WORK`, `REPORT_SERIES`, `REPORT`, `TEXT_DIVISION`, `CHAPTER`, `AUTHOR`, `GLOSSARY_TERM`, `ACRONYM` (QIDs Q2, Q3, Q4, Q5, Q6, Q3998, Q1, Q2087). Source of truth for the full model with all properties: the Data Bench ERM page (`https://tibhannover.github.io/ClimateKG-Data-Bench/research_data/data-xml-dtd/erm/erm-diagram.html`, files in `C:\git\Climate-KG-data\research_data\data-xml-dtd\erm`).
+
+- **Mermaid source:** [`home-er-model.mmd`](home-er-model.mmd). Relations as in the Data Bench diagram: WORK contains REPORT_SERIES, REPORT_SERIES contains REPORT, REPORT contains TEXT_DIVISION, TEXT_DIVISION contains CHAPTER, REPORT has GLOSSARY_TERM and ACRONYM, CHAPTER is written by AUTHOR (the Data Bench draws "AUTHOR contributes to CHAPTER"; here it is many-to-many, as one author can write several chapters).
+- **Why an SVG file and not live Mermaid:** MediaWiki here has no Mermaid extension, and loading a script from a CDN on the home page would be an external dependency. So the diagram is rendered once to [`home-er-model.svg`](home-er-model.svg) and uploaded as `File:ClimateKG-ER-model.svg`.
+- **How it was rendered:** Mermaid 11, theme `neutral`, `fontSize: 14`, `htmlLabels: false` (plain SVG text; the default HTML labels use `foreignObject`, which MediaWiki rejects and the converters cannot draw), ER spacing `nodeSpacing: 10, rankSpacing: 20, minEntityWidth: 60, entityPadding: 5` so it is narrow enough (453 x 698) for the card. In the saved file the root element got an explicit `width="453" height="698"` (Mermaid writes `100%`, which MediaWiki cannot size) and the id was renamed to `ckg-er`.
+- **On the page:** `<div class="ckg-er-model">[[File:ClimateKG-ER-model.svg|280px|center|alt=...|...]]</div>` between `<!-- home-er:start -->` and `<!-- home-er:end -->`, with a text alternative for screen readers.
+- **To change it:** edit the `.mmd`, render again as above, then upload a new version of the file (Special:Upload on the file page, or `action=upload` with `ignorewarnings`). The page itself needs no edit.
+- **Rollout:** page content plus an uploaded file, so it travels with a database promotion (the file with the images archive). Not part of the config-only deploy. On a target without the file the card shows a red file link.
 
 ## Rolling out
 

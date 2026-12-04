@@ -1,0 +1,8 @@
+erDiagram
+    WORK ||--|{ REPORT_SERIES : contains
+    REPORT_SERIES ||--|{ REPORT : contains
+    REPORT ||--|{ TEXT_DIVISION : contains
+    REPORT ||--|{ GLOSSARY_TERM : has
+    REPORT ||--|{ ACRONYM : has
+    TEXT_DIVISION ||--|{ CHAPTER : contains
+    CHAPTER }|--|{ AUTHOR : by

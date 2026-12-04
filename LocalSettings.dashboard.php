@@ -10,6 +10,14 @@ if ( is_dir( '/climatekg-resources/dashboard' ) ) {
 		'remoteBasePath' => $wgScriptPath,
 		'styles' => [ 'ckg-dashboard.css' ],
 	];
+	// Plotly.js (MIT, plotly.js-basic-dist-min 4.3.1, self-hosted so the home page loads no CDN script).
+	// Loaded on demand by ckg-dashboard.js only when the page has a chart placeholder; the bundle is
+	// the module's main package file and is read with require().
+	$wgResourceModules['ext.climatekg.plotly'] = [
+		'localBasePath' => '/climatekg-resources/dashboard',
+		'remoteBasePath' => $wgScriptPath,
+		'packageFiles' => [ 'plotly-basic.min.js' ],
+	];
 	$wgResourceModules['ext.climatekg.dashboard'] = [
 		'localBasePath' => '/climatekg-resources/dashboard',
 		'remoteBasePath' => $wgScriptPath,

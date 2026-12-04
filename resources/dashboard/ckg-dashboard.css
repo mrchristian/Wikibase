@@ -184,9 +184,28 @@ padding: 4px 10px 6px;
 text-align: right;
 }
 
+/* Plotly chart (authors by country) in the Citizen Science Projects card. The placeholder is
+   filled by ckg-dashboard.js; without JavaScript only the fallback text shows. */
+.ckg-chart {
+margin: 0.8em 0;
+min-height: 120px;
+width: 100%;
+}
+
+.ckg-chart.ckg-chart-loading {
+color: #54595d;
+font-size: 0.9em;
+}
+
+.ckg-chart-note {
+color: #54595d;
+font-size: 0.8em;
+margin: 0 0 0.8em;
+}
+
 @media ( min-width: 900px ) {
 .climatekg-home-intro.ckg-hero {
-align-items: center;
+align-items: flex-start;
 flex-direction: row;
 gap: 2rem;
 }

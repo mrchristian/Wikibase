@@ -311,4 +311,97 @@
 	}
 
 	buildHeroGraph();
+
+	// ---- Authors-by-country chart in the "Citizen Science Projects" card ----------------------
+	// Plotly bar chart of the 15 countries with most authors, India highlighted (same chart as the
+	// last one of research_data/data-vis/gender-distribution-simple.ipynb in the Data Bench).
+	// Authors are counted once by ClimateKG Author ID (P20), country = citizenship (P24).
+	function buildIndiaChart() {
+		var host = document.getElementById( 'ckg-india-chart' );
+		if ( !host ) {
+			return;
+		}
+
+		function fail() {
+			host.textContent = 'The chart could not be loaded.';
+			host.classList.remove( 'ckg-chart-loading' );
+		}
+
+		var byCountry = sparql(
+			'SELECT ?c ( COUNT( DISTINCT ?id ) AS ?n ) WHERE { ' +
+			'?a <' + P + 'P1> <' + E + 'Q3998> ; <' + P + 'P20> ?id ; <' + P + 'P24> ?c } ' +
+			'GROUP BY ?c ORDER BY DESC( ?n ) LIMIT 15'
+		);
+		var total = sparql(
+			'SELECT ( COUNT( DISTINCT ?id ) AS ?n ) WHERE { ' +
+			'?a <' + P + 'P1> <' + E + 'Q3998> ; <' + P + 'P20> ?id }'
+		);
+		var plotly = mw.loader.using( 'ext.climatekg.plotly' ).then( function ( req ) {
+			return req( 'ext.climatekg.plotly' );
+		} );
+
+		Promise.all( [ byCountry, total, plotly ] ).then( function ( r ) {
+			var rows = r[ 0 ].map( function ( b ) {
+				return { country: b.c.value, count: parseInt( b.n.value, 10 ) };
+			} );
+			var all = parseInt( r[ 1 ][ 0 ].n.value, 10 );
+			var Plotly = r[ 2 ];
+			if ( !rows.length || !all ) {
+				throw new Error( 'no data' );
+			}
+
+			var india = rows.filter( function ( x ) {
+				return x.country === 'India';
+			} )[ 0 ];
+			var indiaCount = india ? india.count : 0;
+			var pct = function ( n ) {
+				return ( n / all * 100 ).toFixed( 1 );
+			};
+
+			// Horizontal bars (largest on top) so the 15 country names stay readable in a narrow card.
+			function trace( name, color, isIndia ) {
+				var part = rows.filter( function ( x ) {
+					return ( x.country === 'India' ) === isIndia;
+				} );
+				return {
+					type: 'bar',
+					orientation: 'h',
+					name: name,
+					x: part.map( function ( x ) {
+						return x.count;
+					} ),
+					y: part.map( function ( x ) {
+						return x.country;
+					} ),
+					text: part.map( function ( x ) {
+						return x.count + ' (' + pct( x.count ) + '%)';
+					} ),
+					textposition: 'outside',
+					cliponaxis: false,
+					hoverinfo: 'y+text',
+					marker: { color: color }
+				};
+			}
+
+			host.textContent = '';
+			host.classList.remove( 'ckg-chart-loading' );
+			host.setAttribute( 'aria-label', 'Bar chart: IPCC AR6 authors from India, ' + indiaCount +
+				' (' + pct( indiaCount ) + '% of ' + all + ' unique authors), shown among the 15 countries with most authors.' );
+			Plotly.newPlot( host, [ trace( 'India', '#E07B39', true ), trace( 'Other countries', '#5B8DB8', false ) ], {
+				title: { text: 'IPCC AR6 authors from India: ' + indiaCount + ' (' + pct( indiaCount ) +
+					'% of ' + all + ' total)<br><sub>Top 15 countries for context</sub>', font: { size: 13 }, x: 0.02, xanchor: 'left' },
+				barmode: 'overlay',
+				height: 460,
+				margin: { l: 78, r: 70, t: 60, b: 50 },
+				font: { size: 11 },
+				xaxis: { title: { text: 'Number of authors' }, range: [ 0, rows[ 0 ].count * 1.35 ], fixedrange: true },
+				yaxis: { autorange: 'reversed', fixedrange: true },
+				legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.14 },
+				paper_bgcolor: 'rgba(0,0,0,0)',
+				plot_bgcolor: 'rgba(0,0,0,0)'
+			}, { responsive: true, displayModeBar: false } );
+		} ).catch( fail );
+	}
+
+	buildIndiaChart();
 }() );

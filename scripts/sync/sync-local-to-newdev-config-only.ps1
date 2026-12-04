@@ -84,6 +84,7 @@ OK "new-DEV repository updated"
 
 Step "3/4  Refreshing wikibase services on new-DEV"
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" (@"
+set -e
 cd ${DST_REMOTE_DIR}
 sudo $DST_COMPOSE build wikibase wdqs-frontend
 sudo $DST_COMPOSE up -d wikibase wikibase-sitelinks-init wdqs-frontend
@@ -98,6 +99,7 @@ OK "wikibase-sitelinks-init and wikibase refreshed on new-DEV"
 
 Step "4/4  Verifying new-DEV after config-only update"
 ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" 'curl -s -o /dev/null -w "wiki:%{http_code}\n" http://127.0.0.1:8080/wiki/Main_Page'
+ssh -i $SSH_KEY "${DST_USER}@${DST_HOST}" 'curl -s "http://127.0.0.1:8080/w/api.php?action=query&meta=siteinfo&siprop=extensions&format=json" | grep -q UrlShortener && echo "urlshortener:loaded" || echo "urlshortener:MISSING"; echo -n "skin:"; curl -s http://127.0.0.1:8080/wiki/Main_Page | grep -o "skin-[a-z0-9-]*" | head -1'
 curl.exe -s -o NUL -w "external-wiki:%{http_code}`n" https://dev-climatekg.tibwiki.io/wiki/Main_Page
 
 Write-Host ""

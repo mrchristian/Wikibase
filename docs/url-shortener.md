@@ -151,6 +151,8 @@ After LOCAL verification, propagate as normal:
 
 Do not copy `urlshortcodes` rows between environments unless you intentionally want source-host links in the target environment.
 
+The new-TIB config-only scripts (`scripts/sync/*-config-only.ps1`) do steps 2-4 for you: they pull, rebuild `wikibase` and `wdqs-frontend`, restart, and run `update --quick`, then print `urlshortener:loaded` or `urlshortener:MISSING`. If a host was updated by hand (pull + restart only), the extension directory is missing and `LocalSettings.urlshortener.php` silently skips it, so short links, QR codes, `/r/<code>` and the Query UI button all do nothing until the image is rebuilt (`$DC build wikibase wdqs-frontend && $DC up -d`) and `update --quick` has run.
+
 ## Troubleshooting
 
 | Symptom | Cause / Fix |

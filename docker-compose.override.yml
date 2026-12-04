@@ -18,6 +18,9 @@ services:
   wdqs-frontend:
     ports:
       - "8081:80"
+    volumes:
+      # LOCAL only: allow the wiki origin (:8080) to read the SPARQL proxy (home page dashboard)
+      - ./wdqs-frontend-nginx.local.conf:/templates/nginx-default.conf.template:ro
     environment:
       WDQS_PUBLIC_URL: "http://localhost:8081/proxy/sparql"
       WIKIBASE_PUBLIC_URL: "http://localhost:8080/w/api.php"

@@ -1,0 +1,19 @@
+#defaultView:Graph
+# AR6 and its 7 reports: one node per report, each linked to the report series (AR6).
+# Names come from the English aliases (skos:altLabel). Every report has ONE alias holding two names,
+# "IPCC_AR6; IPCC_AR6_WGI", so the node shows only the part after "; IPCC_AR6_" (WGI, WGII, ..., SROCC). The series item (Q7) has two
+# aliases, IPCC_AR6 and AR6, and its node shows "AR6".
+# Environment: LOCAL (host http://localhost:8080). Other hosts: replace it in the PREFIX lines. See docs/dashboard.md ("AR6 graph next to the heading")
+PREFIX ent:  <http://localhost:8080/entity/>
+PREFIX dir:  <http://localhost:8080/prop/direct/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?item ?itemLabel ?linkTo ?linkToLabel ?rgb WHERE {
+  ?item dir:P1 ent:Q4 ; dir:P3 ?linkTo ; skos:altLabel ?alias .
+  ?linkTo dir:P1 ent:Q3 ; skos:altLabel ?series .
+  FILTER(LANG(?alias) = "en" && CONTAINS(?alias, "; IPCC_AR6_"))
+  FILTER(LANG(?series) = "en" && STR(?series) = "AR6")
+  BIND(STRAFTER(STR(?alias), "; IPCC_AR6_") AS ?itemLabel)
+  BIND(STR(?series) AS ?linkToLabel)
+  BIND("2D8DD4" AS ?rgb)
+}

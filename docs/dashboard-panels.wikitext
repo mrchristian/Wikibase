@@ -1,0 +1,14 @@
+<!-- ckg-dashboard:start -->
+<div id="ckg-dashboard" class="ckg-dashboard">
+<div class="ckg-dashboard-title">The knowledge graph at a glance</div>
+<div class="ckg-dashboard-note">Live counts from the [{{SERVER}}/query/ Query Service] and the wiki. They need JavaScript.</div>
+<div class="ckg-stat-grid">
+<div id="ckg-stat-chapters" class="ckg-stat ckg-loading"><div class="ckg-stat-value">&hellip;</div><div class="ckg-stat-label">Chapters</div></div>
+<div id="ckg-stat-authors" class="ckg-stat ckg-loading"><div class="ckg-stat-value">&hellip;</div><div class="ckg-stat-label">Authors</div></div>
+<div id="ckg-stat-glossary" class="ckg-stat ckg-loading"><div class="ckg-stat-value">&hellip;</div><div class="ckg-stat-label">Glossary terms</div></div>
+<div id="ckg-stat-acronyms" class="ckg-stat ckg-loading"><div class="ckg-stat-value">&hellip;</div><div class="ckg-stat-label">Acronyms</div></div>
+<div id="ckg-stat-images" class="ckg-stat ckg-loading"><div class="ckg-stat-value">&hellip;</div><div class="ckg-stat-label">Images</div></div>
+<div id="ckg-stat-ipcc" class="ckg-stat ckg-loading"><div class="ckg-stat-value">&hellip;</div><div class="ckg-stat-label">IPCC words</div></div>
+</div>
+</div>
+<!-- ckg-dashboard:end -->

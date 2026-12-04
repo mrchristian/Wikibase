@@ -277,6 +277,31 @@ curl -I https://test-climatekg.tibwiki.io/wiki/Main_Page
 curl -I https://climatekg.tibwiki.io/wiki/Main_Page
 ```
 
+#### Config-only scripts for the new TIB hosts: what they do and don't do
+
+`sync-local-to-newdev-config-only.ps1`, `migrate-newdev-to-newtest-config-only.ps1` and `migrate-newtest-to-newprod-config-only.ps1` (type `APPLY` to confirm). Run them in order DEV -> TEST -> PROD, **after committing and pushing** (`git push origin HEAD:master; git push github HEAD:master`); the servers only see pushed commits.
+
+Steps on the target host (since 2026-12-03):
+1. Back up and stash known local edits (`.env`, `LocalSettings*.php`, `wdqs-custom-config*.json`, `sites.*.xml`, `docker-compose*.yml`), then `git pull --ff-only`.
+2. `build wikibase wdqs-frontend` -- **rebuilds the images**. A restart alone is not enough when the `Dockerfile` changes (new extensions) or the Query UI patch changes.
+3. `up -d`, restart `wikibase-sitelinks-init`, restart `wikibase`, then `php maintenance/run.php update --quick` (creates tables for newly added extensions, e.g. `urlshortcodes`).
+4. Verify: HTTP 200 locally and externally, `urlshortener:loaded`, and `skin:skin-minerva`.
+
+The remote block runs with `set -e`: a failed build/up/update now makes the script stop with an error instead of reporting success on the old image. Expect a few minutes per run because of the image build.
+
+What config-only does **not** carry over (needs a DB sync or a manual redo per environment):
+- Wiki pages and system messages: `MediaWiki:Common.css`, `ClimateKG:About`, Imprint / Accessibility / Data protection pages, Main Page content.
+- Per-user preferences, e.g. a saved skin; a user who chose Vector keeps Vector.
+- Host-level things: nginx config, Basic Auth, firewall (see §14).
+- The Main Page **dashboard count panels** (Reports, Chapters, Authors, Glossary terms, Acronyms): the code and the module mounts travel with the config-only scripts, but the panel markup is page content. Put it on an environment with `python scripts\apply-dashboard-panels.py --env <local|dev|test|prod> --apply` (dry run without `--apply`). See `docs/dashboard.md`.
+- The Query UI **Examples** list: it is the wiki page `Project:SPARQL/examples` of each environment, and the chapter example contains that environment's host. Publish or refresh it with `python scripts\sparql-env-queries.py --publish --env <local|dev|test|prod> --apply` (dry run without `--apply`), also after a DB promotion. See `docs/query/chapter-context.md`.
+
+Settings that live in the repo and so *do* travel with config-only:
+- `$wgDefaultSkin = 'minerva'` on every environment (`LocalSettings.general.php`).
+- UrlShortener: extension clone in `Dockerfile.wikibase`, `LocalSettings.urlshortener.php` (guarded by `file_exists` on `extension.json`), `/r/<code>` redirect (`php/urlshortener-apache.conf`, baked into the image), `"urlShortener": "local"` in `wdqs-custom-config*.json` (patch baked into the `wdqs-frontend` image). See `docs/url-shortener.md`.
+
+> **Lesson (2026-12-03):** TEST failed with "UrlShortener configuration error ... filemtime(): stat failed ... extension.json" because the config-only script pulled `LocalSettings.urlshortener.php` and restarted, but the running image had no extension. Any change to `Dockerfile.wikibase`, `Dockerfile.wdqs-frontend` or `php/*.conf` requires the rebuild step; the scripts now do it and the guard keeps the wiki up if it is ever skipped.
+
 ### Local Experiments (sandbox for imports/testing)
 
 ```powershell
@@ -1031,5 +1056,6 @@ Packages are not rolled back; fix forward. `update.php` is additive, so an image
 | Date | Change | Environments |
 |---|---|---|
 | 2026-11-22 | Containers rebuilt on refreshed `mw1.46.2` (= 8.3.0) and `wdqs-frontend` 2.2.2 (nginx 1.30.7); code `2f06914`; host `nginx 1.26.3-3+deb13u11` (CVE-2026-123007); TEST/PROD apt upgrade + reboot | LOCAL, DEV, TEST, PROD |
+| 2026-12-03 | Repo fixes (not yet confirmed as deployed on each host): Minerva default skin everywhere; UrlShortener load guard; config-only scripts now rebuild `wikibase` + `wdqs-frontend`, run `update.php --quick`, fail fast (`set -e`) and print UrlShortener/skin checks | repo; DEV, TEST, PROD pending a config-only run |
 
 

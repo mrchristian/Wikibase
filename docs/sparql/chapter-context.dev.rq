@@ -1,0 +1,82 @@
+#defaultView:Table
+# Chapter context. Set the chapter id (now Q127 = Asia) in all 3 VALUES lines.
+# Alternatives, WGII regional chapters (division Q110): Africa Q126, Asia Q127, Australasia Q128, Central and South America Q129, Europe Q130, North America Q131, Small Islands Q132.
+# WGI Atlas (division Q104): the Atlas is one single item, Q104, with no sub-chapters, so Q104 is the only option there.
+# Sections (squares): 1 blue Hierarchy, 2 green Authors, 3 yellow Bibliographic, 4 orange Acronyms (9), 5 purple Glossary (9). Hierarchy rows (circles, by type): red Chapter, orange Text Division, yellow Report, green Report Series/Work.
+# Environment: DEV (host https://dev-climatekg.tibwiki.io). Generated from chapter-context.rq by scripts/sparql-env-queries.py; edit the master, not this file.
+PREFIX ent:  <https://dev-climatekg.tibwiki.io/entity/>
+PREFIX dir:  <https://dev-climatekg.tibwiki.io/prop/direct/>
+PREFIX pr:   <https://dev-climatekg.tibwiki.io/prop/>
+PREFIX st:   <https://dev-climatekg.tibwiki.io/prop/statement/>
+PREFIX qu:   <https://dev-climatekg.tibwiki.io/prop/qualifier/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?section ?item ?itemLabel ?itemDescription ?field ?value ?affiliation ?country ?scope ?scopeLabel
+WHERE {
+  VALUES ?chapter { ent:Q127 }
+  {
+    BIND("1 🟦 Hierarchy" AS ?section)
+    { ?chapter dir:P1 ent:Q6 . BIND(?chapter AS ?item) BIND(0 AS ?lvl) }
+    UNION { ?chapter dir:P3 ?item . BIND(1 AS ?lvl) }
+    UNION { ?chapter dir:P3/dir:P3 ?item . BIND(2 AS ?lvl) }
+    UNION { ?chapter dir:P3/dir:P3/dir:P3 ?item . BIND(3 AS ?lvl) }
+    OPTIONAL { ?item dir:P1 ?type . ?type rdfs:label ?typeLabel . FILTER(LANG(?typeLabel) = "en") }
+    BIND(CONCAT("level ", STR(?lvl), " ", COALESCE(IF(?type = ent:Q6, "🔴", IF(?type = ent:Q5, "🟠", IF(?type = ent:Q4, "🟡", "🟢"))), "⚪")) AS ?field)
+    BIND(STR(?typeLabel) AS ?value)
+  }
+  UNION
+  {
+    BIND("2 🟩 Authors" AS ?section)
+    ?chapter dir:P3* ?scope .
+    ?item pr:P27 ?stmt . ?stmt st:P27 ?scope .
+    OPTIONAL { ?stmt qu:P28 ?role }
+    OPTIONAL { ?item dir:P26 ?aff }
+    OPTIONAL { ?item dir:P24 ?cit }
+    BIND(COALESCE(?role, "author (no role given)") AS ?field)
+    BIND(STR(?aff) AS ?affiliation)
+    BIND(STR(?cit) AS ?country)
+  }
+  UNION
+  {
+    BIND("3 🟨 Bibliographic info" AS ?section)
+    { ?chapter dir:P3* ?item . ?item dir:P1 ent:Q4 }
+    UNION { ?chapter dir:P1 ent:Q6 . BIND(?chapter AS ?item) }
+    VALUES (?field ?p) {
+      ("DOI" dir:P10) ("Publisher" dir:P29) ("ISBN (electronic)" dir:P30) ("ISBN (print)" dir:P31)
+      ("Date" dir:P8) ("Licence" dir:P11) ("Licence URL" dir:P32) ("OpenAlex ID" dir:P9)
+      ("Wiki page" dir:P5) ("Source URL" dir:P6) ("PDF" dir:P7) ("Abstract" dir:P33)
+    }
+    ?item ?p ?v .
+    BIND(SUBSTR(STR(?v), 1, 400) AS ?value)
+  }
+  UNION
+  {
+    BIND("4 🟧 Acronyms (first 9)" AS ?section)
+    {
+      SELECT ?item ?scope ?lbl (GROUP_CONCAT(DISTINCT STR(?x); separator=" | ") AS ?expansion) WHERE {
+        VALUES ?chapter { ent:Q127 }
+        ?chapter dir:P3* ?scope . ?scope dir:P1 ent:Q4 .
+        ?item dir:P3 ?scope ; dir:P1 ent:Q2087 ; dir:P13 ?x ; rdfs:label ?lbl .
+        FILTER(LANG(?lbl) = "en")
+      } GROUP BY ?item ?scope ?lbl ORDER BY ?lbl LIMIT 9
+    }
+    BIND("acronym -> expansion" AS ?field)
+    BIND(?expansion AS ?value)
+  }
+  UNION
+  {
+    BIND("5 🟪 Glossary (first 9)" AS ?section)
+    {
+      SELECT ?item ?scope ?lbl (GROUP_CONCAT(DISTINCT STR(?x); separator=" | ") AS ?definition) WHERE {
+        VALUES ?chapter { ent:Q127 }
+        ?chapter dir:P3* ?scope . ?scope dir:P1 ent:Q4 .
+        ?item dir:P3 ?scope ; dir:P1 ent:Q1 ; dir:P13 ?x ; rdfs:label ?lbl .
+        FILTER(LANG(?lbl) = "en")
+      } GROUP BY ?item ?scope ?lbl ORDER BY ?lbl LIMIT 9
+    }
+    BIND("term -> definition" AS ?field)
+    BIND(?definition AS ?value)
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+ORDER BY ?section ?field ?itemLabel

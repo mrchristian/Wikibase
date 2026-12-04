@@ -142,13 +142,23 @@ Expected indicator in response body:
 
 ## Key Properties Discovered
 
-| Property | URI | Description |
-|----------|-----|-------------|
-| P1 | `.../prop/direct/P1` | Instance of / type |
-| P3 | `.../prop/direct/P3` | Category (e.g., Chapters) |
-| P12 | `.../prop/direct/P12` | Related topics/items |
-| P10 | `.../prop/direct/P10` | DOI identifier |
-| P5, P6, P7 | `.../prop/direct/P5-7` | External URLs |
+Verified against PROD, 2026-12-04. Full list: `Special:ListProperties`.
+
+| Property | Meaning | Notes |
+|----------|---------|-------|
+| P1 | Instance of | Q6 Chapter, Q5 Text Division, Q4 Report, Q3 Report Series, Q1 Category (glossary term / topic tag), Q2087 Acronym, Q3998 Author |
+| P3 | Part of | Hierarchy: chapter -> text division -> report -> series (Atlas chapters link straight to the report) |
+| P4 | Parts | Inverse of P3 |
+| P12 | Has TAG | Subject/topic tags of a chapter or report |
+| P13 | Definition | Glossary definition, or the expansion of an acronym |
+| P27 | Contributed to chapter | Set on the **author** item; qualifier P28 = role |
+| P20-P26 | Author ID, last/first name, gender, citizenship, residence, affiliation | Author items |
+| P10 / P29 / P30 / P31 | DOI / Publisher / ISBN electronic / ISBN print | Chapter and report |
+| P8 / P11 / P32 / P33 | Date / Licence / Licence URL / Abstract | Report |
+| P5 / P6 / P7 | Wiki / Source / PDF URL | Chapter |
+| P9 | OpenAlex ID | Chapter |
+
+The `Q110` "Chapters" item is only the chapters container of the WGII report, not a general chapter type; use `P1 = Q6` for "is a chapter" (88 chapters).
 
 ## Working Graph Queries
 
@@ -184,19 +194,50 @@ LIMIT 300
 
 **Recommended**: Try this query first to see the full knowledge graph structure.
 
-### 3. Chapters and Their Connections
+### 3. Chapters and Their Topic Tags
 
-Focuses on items classified as chapters (Q110) and their related topics.
+All chapters (`P1 = Q6`) and the topic tags (P12) attached to them.
 
 ```sparql
 #defaultView:Graph
 SELECT ?chapter ?chapterLabel ?related ?relatedLabel
 WHERE {
-  ?chapter <https://climatekg.tibwiki.io/prop/direct/P3> <https://climatekg.tibwiki.io/entity/Q110> .
+  ?chapter <https://climatekg.tibwiki.io/prop/direct/P1> <https://climatekg.tibwiki.io/entity/Q6> .
   ?chapter <https://climatekg.tibwiki.io/prop/direct/P12> ?related .
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
 }
 ```
+
+> The earlier version of this query used `P3 = Q110`, which only matched the WGII chapters (Q110 is the WGII chapters container, P3 is "Part of").
+
+### 3b. One Chapter in Full Context (hierarchy, authors, bibliography, acronyms, glossary)
+
+File: [`docs/sparql/chapter-context.rq`](sparql/chapter-context.rq). Full documentation: [`docs/query/chapter-context.md`](query/chapter-context.md). Paste it into the Query UI, or use it as a template. It takes **one chapter** and returns a single table with a `section` column:
+
+| Section | What it shows |
+|---|---|
+| 1 🟦 Hierarchy | The chapter and each level above it (text division, report, report series) with its type; rows coloured by type (🔴 chapter, 🟠 division, 🟡 report, 🟢 series) |
+| 2 🟩 Authors | People who contributed to the chapter **or any higher level**, with role (P28), `affiliation` (P26) and `country` (citizenship, P24); `scope` says which item they belong to |
+| 3 🟨 Bibliographic info | DOI, publisher, ISBN, date, licence, abstract, OpenAlex ID, wiki/source/PDF links, for the **report container and the chapter** |
+| 4 🟧 Acronyms (first 9) | Acronyms of the report the chapter belongs to, with expansion and the item description; first 9 alphabetically |
+| 5 🟪 Glossary (first 9) | Glossary terms of that report, with definitions and the item description; first 9 alphabetically |
+
+The colour squares are part of the section name (the Query UI cannot colour table rows from a query).
+
+Usage:
+- Change the chapter in `VALUES ?chapter { ent:Q127 }` (default Q127 = Asia, AR6 WGII Chapter 10) **in all three places** it appears (main block plus the acronym and glossary sub-queries). Alternatives: the WGII regional chapters Africa `Q126`, Australasia `Q128`, Central and South America `Q129`, Europe `Q130`, North America `Q131`, Small Islands `Q132`; the WGI Atlas is a single item, `Q104`, with no sub-chapters. Full list and notes in [`docs/query/chapter-context.md`](query/chapter-context.md#choosing-a-chapter).
+- Filter in the result table by `section`.
+- The 9-row limits are `LIMIT 9` in the two sub-queries.
+- Other environment: use the ready-made `docs/sparql/chapter-context.{local,dev,test,prod}.rq` (only the host in the six `PREFIX` lines differs: LOCAL `http://localhost:8080`, DEV `https://dev-climatekg.tibwiki.io`, TEST `https://test-climatekg.tibwiki.io`, PROD `https://climatekg.tibwiki.io`). They are generated from the master with `python scripts\sparql-env-queries.py --write-files`.
+- Query UI "Examples" button: `python scripts\sparql-env-queries.py --publish --env <local|dev|test|prod> [--apply]` adds the query to that environment's `Project:SPARQL/examples` page (dry run without `--apply`). Published on LOCAL on 2026-12-04; see [`docs/query/chapter-context.md`](query/chapter-context.md#in-the-query-ui-examples-button).
+- Check on PROD (2026-12-04, about 3 s): Asia returns 53 rows (5 hierarchy, 16 authors, 14 bibliographic, 9 acronyms, 9 glossary terms); Atlas returns 56. Without the limits Europe returned 1,378 rows.
+
+Model notes (what the query relies on):
+- The hierarchy uses `P3` (part of). Chapters sit under a text division, which sits under a report, which sits under the report series; Atlas chapters link directly to the report, so the number of levels varies. Section 1 lists up to 3 levels above the chapter explicitly; the other sections walk `P3*` and are not depth-limited.
+- Authors are linked from the **author** item (`author P27 chapter`), with the role as a **statement qualifier** (`P28`), so the query uses `p:`/`ps:`/`pq:` instead of direct `wdt`-style properties. Authors are only attached to chapters here (not to reports), but the query matches any level so it keeps working if report-level authors are added.
+- Acronyms and glossary terms belong to a report via `P3`; acronyms are `P1 = Q2087`, glossary terms are `P1 = Q1` and have a `P13` definition. `P1 = Q1` is also used for plain topic tags (no definition), which is why `P13` is required.
+- Glossary and acronym lists belong to the report, so every chapter of the same report gets the same nine; they are a sample, not chapter-specific. Several expansions of one acronym are merged into one row.
+- The file is about 4 KB (about 6.7 KB URL-encoded) and runs as a plain GET against the public proxy, comments included. An earlier draft with a long comment header was rejected with HTTP 431, so keep the comment block short.
 
 ### 4. Instance-of Relationships
 

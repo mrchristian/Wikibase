@@ -71,6 +71,8 @@
       - ./LocalSettings.parserfunctions.php:/config/LocalSettings.d/LocalSettings.parserfunctions.php:ro
       - ./LocalSettings.general.php:/config/LocalSettings.d/LocalSettings.general.php:ro
       - ./LocalSettings.urlshortener.php:/config/LocalSettings.d/LocalSettings.urlshortener.php:ro
+      - ./LocalSettings.dashboard.php:/config/LocalSettings.d/LocalSettings.dashboard.php:ro
+      - ./resources/dashboard:/climatekg-resources/dashboard:ro
       - ./climatekg-web-logos/climatekg-logo.png:/var/www/html/images/ckglogo1.png:ro
       - ./climatekg-web-logos/climatekg-logo.svg:/var/www/html/images/ckglogo1.svg:ro
     healthcheck:

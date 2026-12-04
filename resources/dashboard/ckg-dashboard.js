@@ -388,8 +388,8 @@
 			host.setAttribute( 'aria-label', 'Bar chart: IPCC AR6 authors from India, ' + indiaCount +
 				' (' + pct( indiaCount ) + '% of ' + all + ' unique authors), shown among the 15 countries with most authors.' );
 			Plotly.newPlot( host, [ trace( 'India', '#E07B39', true ), trace( 'Other countries', '#5B8DB8', false ) ], {
-				title: { text: 'IPCC AR6 authors from India: ' + indiaCount + ' (' + pct( indiaCount ) +
-					'% of ' + all + ' total)<br><sub>Top 15 countries for context</sub>', font: { size: 13 }, x: 0.02, xanchor: 'left' },
+				title: { text: '<b>Authors from India: ' + indiaCount + ' (' + pct( indiaCount ) + '%)</b><br>' +
+					'<sub>of ' + all + ' unique IPCC AR6 authors; top 15 countries</sub>', font: { size: 13 }, x: 0.02, xanchor: 'left' },
 				barmode: 'overlay',
 				height: 460,
 				margin: { l: 78, r: 70, t: 60, b: 50 },

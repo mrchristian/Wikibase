@@ -105,6 +105,16 @@ A simple entity-relationship diagram of the top-level items sits in the **Scient
 - **To change it:** edit the `.mmd`, render again as above, then upload a new version of the file (Special:Upload on the file page, or `action=upload` with `ignorewarnings`). The page itself needs no edit.
 - **Rollout:** page content plus an uploaded file, so it travels with a database promotion (the file with the images archive). Not part of the config-only deploy. On a target without the file the card shows a red file link.
 
+## Authors-by-country chart in the "Citizen Science Projects" card
+
+A Plotly bar chart sits in the **Citizen Science Projects** card, above the "Explore Projects" button. It is the last chart of the Data Bench notebook `C:\git\Climate-KG-data\research_data\data-vis\gender-distribution-simple.ipynb` (section "Authors from India": 43 authors, 4.6% of 932 unique authors): the 15 countries with the most authors, India highlighted in orange, the others blue.
+
+- **Data:** two live SPARQL queries from `ckg-dashboard.js` (`buildIndiaChart()`), the same logic as the notebook. Authors (P1 = Q3998) are counted once by ClimateKG Author ID (P20); the country is the citizenship (P24); the total is the number of distinct author IDs (932). The title and the share are computed, so they follow the data.
+- **Differences from the notebook:** horizontal bars (largest on top) instead of vertical, so the 15 country names stay readable in a card only about 300 px wide; shorter two-line title; no mode bar. The notebook's colours (`#E07B39` India, `#5B8DB8` others) are kept.
+- **Plotly.js is self-hosted:** `resources/dashboard/plotly-basic.min.js` (plotly.js-basic-dist-min 4.3.1, MIT, licence in `plotly-LICENSE.txt`, 1.2 MB) is registered as ResourceLoader module `ext.climatekg.plotly` in `LocalSettings.dashboard.php`. No CDN script is loaded (the notebook uses `include_plotlyjs='cdn'`). The module is only fetched when the Main Page has the placeholder `<div id="ckg-india-chart">`, and the browser caches it.
+- **On the page:** between `<!-- home-chart:start -->` and `<!-- home-chart:end -->`: the placeholder `div` (with a no-JavaScript fallback text) and a one-line source note. The chart has an `aria-label` that states the numbers.
+- **Rollout:** the JS, CSS, PHP and the Plotly file travel with the config-only deploy (the whole `resources/dashboard` folder is mounted). The placeholder is page content (Main Page), so it travels with a database promotion. Without the placeholder nothing is drawn and nothing is loaded. Public SPARQL proxy: GET only, so the charts' queries work on DEV/TEST/PROD the same way as the count panels.
+
 ## Rolling out
 
 LOCAL is done: the code is in the repo and the LOCAL Main Page has the block (revision 11447, six panels). Nothing was changed on DEV, TEST or PROD.

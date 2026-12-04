@@ -115,6 +115,13 @@ A Plotly bar chart sits in the **Citizen Science Projects** card, above the "Exp
 - **On the page:** between `<!-- home-chart:start -->` and `<!-- home-chart:end -->`: the placeholder `div` (with a no-JavaScript fallback text) and a one-line source note. The chart has an `aria-label` that states the numbers.
 - **Rollout:** the JS, CSS, PHP and the Plotly file travel with the config-only deploy (the whole `resources/dashboard` folder is mounted). The placeholder is page content (Main Page), so it travels with a database promotion. Without the placeholder nothing is drawn and nothing is loaded. Public SPARQL proxy: GET only, so the charts' queries work on DEV/TEST/PROD the same way as the count panels.
 
+## Speed (2026-12-04, LOCAL only so far)
+
+- **SPARQL response cache (LOCAL).** `wdqs-frontend-nginx.local.conf` caches the home page's own queries for 5 minutes in the Query UI container (`proxy_cache`), and sends `Cache-Control: public, max-age=300` for them. Only requests carrying `&ckg=dash` are cached; `ckg-dashboard.js` adds that marker to every query it sends. The Query UI's own queries have no marker, so they are never cached (`X-Cache-Status: BYPASS`). Blazegraph ignores the extra parameter. POST is still 403. Measured: the author-by-country query went from about 0.2 s (MISS) to 0.03-0.05 s (HIT); a repeat visit within 5 minutes needs no SPARQL network request at all. Nginx variables in that file are written `${DOLLAR}name` because the image entrypoint runs `envsubst` over the template.
+- **Remote hosts: not done yet.** DEV/TEST/PROD send `/query/proxy/sparql` from the host nginx straight to Blazegraph on `127.0.0.1:9999`, so the container cache does not apply there. The equivalent is a `proxy_cache` block in the host nginx site file (and in `scripts/deploy/deploy.sh`), on each host. Until then the `&ckg=dash` marker is harmless.
+- **Plotly is loaded lazily.** The 1.2 MB module (about 400 KB gzipped) is only requested when the chart is within 400 px of the viewport (`IntersectionObserver` in `buildIndiaChart()`); on a phone it is not fetched until the user scrolls. The browser already caches it for 30 days (`max-age=2592000`).
+- **A bar-only Plotly build was tried and rejected.** `plotly.js` 4.3.1 core + bar trace via esbuild: 1,155 KB (398 KB gzipped) against the stock basic bundle's 1,194 KB (399 KB gzipped), under 1% smaller, so the stock file stays.
+
 ## Rolling out
 
 LOCAL is done: the code is in the repo and the LOCAL Main Page has the block (revision 11447, six panels). Nothing was changed on DEV, TEST or PROD.

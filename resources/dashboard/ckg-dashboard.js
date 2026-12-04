@@ -71,7 +71,9 @@
 
 	function sparql( query ) {
 		// No custom headers: a plain GET stays a "simple" request, so no CORS preflight.
-		return fetch( cfg.endpoint + '?format=json&query=' + encodeURIComponent( query ) )
+		// ckg=dash marks the home page's own queries: the proxy may cache these for a few minutes
+		// (the Query UI's queries carry no marker and are never cached). Harmless where no cache exists.
+		return fetch( cfg.endpoint + '?format=json&ckg=dash&query=' + encodeURIComponent( query ) )
 			.then( function ( response ) {
 				if ( !response.ok ) {
 					throw new Error( 'HTTP ' + response.status );
@@ -336,8 +338,28 @@
 			'SELECT ( COUNT( DISTINCT ?id ) AS ?n ) WHERE { ' +
 			'?a <' + P + 'P1> <' + E + 'Q3998> ; <' + P + 'P20> ?id }'
 		);
-		var plotly = mw.loader.using( 'ext.climatekg.plotly' ).then( function ( req ) {
-			return req( 'ext.climatekg.plotly' );
+		// Plotly (about 1.2 MB of script to parse) is only loaded when the chart is about to scroll
+		// into view, so it does not compete with the count panels and the graph on first paint.
+		// The SPARQL data above is fetched straight away (small, and cached by the proxy).
+		var plotly = new Promise( function ( resolve ) {
+			function start() {
+				resolve( mw.loader.using( 'ext.climatekg.plotly' ).then( function ( req ) {
+					return req( 'ext.climatekg.plotly' );
+				} ) );
+			}
+			if ( !( 'IntersectionObserver' in window ) ) {
+				start();
+				return;
+			}
+			var observer = new IntersectionObserver( function ( entries ) {
+				if ( entries.some( function ( entry ) {
+					return entry.isIntersecting;
+				} ) ) {
+					observer.disconnect();
+					start();
+				}
+			}, { rootMargin: '400px 0px' } );
+			observer.observe( host );
 		} );
 
 		Promise.all( [ byCountry, total, plotly ] ).then( function ( r ) {

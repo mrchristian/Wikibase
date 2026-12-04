@@ -85,6 +85,46 @@ $wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin 
 	return true;
 };
 
+# Meta description (search results and link previews). MediaWiki emits none by default.
+# - Main Page: a fixed summary of the site.
+# - Other pages: "<page title> - <short site summary>", so every page has its own, non-empty description.
+# - Special pages, actions other than view, and pages that already set a description (e.g. through an
+#   extension) are left alone. Open Graph tags give the same text to link previews (chat, social).
+$wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin ) {
+	if ( $out->getRequest()->getVal( 'action', 'view' ) !== 'view' ) {
+		return true;
+	}
+	$title = $out->getTitle();
+	if ( !$title || $title->isSpecialPage() || !$title->exists() ) {
+		return true;
+	}
+	foreach ( $out->getMetaTags() as $tag ) {
+		if ( ( $tag[0] ?? '' ) === 'description' ) {
+			return true;
+		}
+	}
+
+	$site = 'ClimateKG is a knowledge graph for the IPCC Sixth Assessment Report (AR6): browse the full text, '
+		. 'query the data with SPARQL, and explore chapters, authors, glossary terms and acronyms.';
+	if ( $title->isMainPage() ) {
+		$description = $site;
+	} else {
+		$description = $title->getPrefixedText() . ' - ' . $site;
+	}
+	if ( mb_strlen( $description ) > 300 ) {
+		$description = mb_substr( $description, 0, 297 ) . '...';
+	}
+
+	$out->addMeta( 'description', $description );
+	$out->addMeta( 'og:description', $description );
+	$out->addMeta( 'og:title', $title->isMainPage() ? 'ClimateKG' : $title->getPrefixedText() . ' - ClimateKG' );
+	$out->addMeta( 'og:site_name', 'ClimateKG' );
+	$out->addMeta( 'og:type', 'website' );
+	$out->addMeta( 'twitter:card', 'summary' );
+
+	return true;
+};
+
 # Logged-out visitors should not see the Vector Add languages menu.
 $wgVectorLanguageInHeader = [
 	'logged_in' => true,

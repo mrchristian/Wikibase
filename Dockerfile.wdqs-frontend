@@ -8,3 +8,7 @@ COPY wdqs-custom-config.json /config/wdqs-frontend-config.json
 # "local" URL shortener provider (MediaWiki UrlShortener) for the Query UI
 COPY scripts/wdqs-frontend/patch-urlshortener.sh /tmp/patch-urlshortener.sh
 RUN sed -i 's/\r$//' /tmp/patch-urlshortener.sh && sh /tmp/patch-urlshortener.sh && rm /tmp/patch-urlshortener.sh
+
+# font-display:swap + woff2 preload for the Query UI icon fonts (Lighthouse "Font display")
+COPY scripts/wdqs-frontend/patch-fonts.sh /tmp/patch-fonts.sh
+RUN sed -i 's/\r$//' /tmp/patch-fonts.sh && sh /tmp/patch-fonts.sh && rm /tmp/patch-fonts.sh

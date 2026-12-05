@@ -52,6 +52,11 @@ if ( file_exists( "$IP/extensions/MobileFrontend/extension.json" ) ) {
 	$wgDefaultUserOptions['mf-expand-sections'] = 1;
 }
 
+# Minerva "More" (ellipsis) page-actions menu (What links here, Permanent link, Page information, shortened URL).
+# Minerva's default is on only for AMC mode and logged-in users; "base" => true also gives it to anonymous
+# visitors in the mobile view, matching the desktop Minerva.
+$wgMinervaOverflowInPageActions = [ 'base' => true, 'amc' => true, 'loggedin' => true ];
+
 # Permissions hardening: anonymous visitors are read-only.
 # Logged-in users retain standard editing rights.
 $wgGroupPermissions['*']['edit'] = false;

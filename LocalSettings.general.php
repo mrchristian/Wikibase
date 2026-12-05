@@ -175,12 +175,13 @@ $wgHooks['BeforePageDisplay'][] = static function ( OutputPage $out, Skin $skin 
 
 	# Desktop (Vector 2022): hide the Disclaimers footer item (the hook can only add items, not remove them).
 	if ( $skin->getSkinName() === 'vector-2022' ) {
-		$out->addInlineStyle( '#footer-places-disclaimers{display:none !important;}' );
+		$out->addInlineStyle( '#footer-places-disclaimers,#n-randompage{display:none !important;}' );
 	}
 
 	if ( $skin->getSkinName() === 'minerva' ) {
 		$out->addInlineStyle(
 			'.menu__item--about,.menu__item--disclaimers{display:none !important;}' .
+			'.toggle-list-item:has(>.menu__item--random),.toggle-list-item:has(>.menu__item--speechBubbles){display:none !important;}' .
 			'.skin-minerva .rh-banner-top{display:block;}' .
 			'.skin-minerva .rh-banner-img{display:block;width:auto;min-width:0;padding:12px 12px 0;border-right:none;border-bottom:1px solid #1a2260;}' .
 			'.skin-minerva .rh-banner-img img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;}' .

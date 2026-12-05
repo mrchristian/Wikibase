@@ -105,6 +105,14 @@ A simple entity-relationship diagram of the top-level items sits in the **Scient
 - **To change it:** edit the `.mmd`, render again as above, then upload a new version of the file (Special:Upload on the file page, or `action=upload` with `ignorewarnings`). The page itself needs no edit.
 - **Rollout:** page content plus an uploaded file, so it travels with a database promotion (the file with the images archive). Not part of the config-only deploy. On a target without the file the card shows a red file link.
 
+### Native Mermaid version (primary, with SVG fallback)
+
+The card shows a client-side Mermaid rendering with a "View full screen" link (overlay that fills the viewport, closes with Close or Esc, uses real browser full screen where available).
+
+- **Page block:** [home-er-mermaid.wikitext](home-er-mermaid.wikitext) (between <!-- home-er-mermaid:start/end -->, applied with scripts/apply-home-er-mermaid.py): an empty #ckg-er-mermaid div plus the diagram source in a hidden <pre id="ckg-er-mermaid-src">. The SVG above stays in the page as the fallback: it is hidden only after Mermaid has rendered, so without JavaScript, or if Mermaid fails to load/render (e.g. an old mobile browser), the SVG shows. To go back to SVG-only, remove the `home-er-mermaid` block from the Main Page. MediaWiki turns the space before : into a no-break space, so `buildErMermaid()` in [ckg-dashboard.js](../resources/dashboard/ckg-dashboard.js) normalises it before rendering.
+- **Self-hosted bundle:** esources/dashboard/mermaid.min.js (mermaid 11.17.2, MIT, 3.5 MB, licence in mermaid-LICENSE.txt), module `ext.climatekg.mermaid`. ResourceLoader's JS minifier corrupts this bundle (it breaks lines inside arrow functions), so [mermaid-boot.js](../resources/dashboard/mermaid-boot.js) gets the bundle text as a generated data file and runs it as a global script.
+- **Loading:** only when the placeholder is within 400 px of the viewport (IntersectionObserver); theme neutral, `securityLevel: 'strict'`.
+- **Needs** `docker restart wikibase` when first deployed (new module).
 ## Authors-by-country chart in the "Citizen Science Projects" card
 
 A Plotly bar chart sits in the **Citizen Science Projects** card, above the "Explore Projects" button. It is the last chart of the Data Bench notebook `C:\git\Climate-KG-data\research_data\data-vis\gender-distribution-simple.ipynb` (section "Authors from India": 43 authors, 4.6% of 932 unique authors): the 15 countries with the most authors, India highlighted in orange, the others blue.

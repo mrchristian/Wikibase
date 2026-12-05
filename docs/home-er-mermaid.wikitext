@@ -1,0 +1,13 @@
+<!-- home-er-mermaid:start -->
+<div id="ckg-er-mermaid" class="ckg-er-mermaid" role="img" aria-label="Entity-relationship model of the ClimateKG top-level items: Work, Report series, Report, Text division, Chapter, Author, Glossary term, Acronym"></div>
+<pre id="ckg-er-mermaid-src" class="ckg-er-mermaid-src">
+erDiagram
+    WORK ||--|{ REPORT_SERIES : contains
+    REPORT_SERIES ||--|{ REPORT : contains
+    REPORT ||--|{ TEXT_DIVISION : contains
+    REPORT ||--|{ GLOSSARY_TERM : has
+    REPORT ||--|{ ACRONYM : has
+    TEXT_DIVISION ||--|{ CHAPTER : contains
+    CHAPTER }|--|{ AUTHOR : by
+</pre>
+<!-- home-er-mermaid:end -->

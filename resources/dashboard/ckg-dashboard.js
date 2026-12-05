@@ -426,4 +426,150 @@
 	}
 
 	buildIndiaChart();
+
+	// Native (client-side) Mermaid rendering of the ER model in the Scientists card. The diagram source
+	// is the <pre id="ckg-er-mermaid-src"> on the page. The static SVG (.ckg-er-model) stays in the page
+	// as the fallback: it is only hidden once Mermaid has rendered, so without JavaScript, or if Mermaid
+	// fails to load or render (e.g. an old mobile browser), the SVG is what the visitor sees.
+	// Mermaid (3.5 MB of script) is only loaded when the diagram is about to scroll into view.
+	function buildErMermaid() {
+		var host = document.getElementById( 'ckg-er-mermaid' );
+		var srcEl = document.getElementById( 'ckg-er-mermaid-src' );
+		var svgBox = document.querySelector( '.ckg-er-model' );
+		if ( !host || !srcEl ) {
+			return;
+		}
+		// MediaWiki turns the space before a colon into a no-break space; Mermaid would read it as part of the name.
+		var source = srcEl.textContent.replace( /\u00a0/g, ' ' ).trim();
+		var overlay = null;
+		var fsHost = null;
+		var mermaid = null;
+
+		function render( id, target ) {
+			return mermaid.render( id, source ).then( function ( out ) {
+				target.innerHTML = out.svg;
+				return target.querySelector( 'svg' );
+			} );
+		}
+
+		function closeOverlay() {
+			if ( !overlay || overlay.hidden ) {
+				return;
+			}
+			overlay.hidden = true;
+			document.documentElement.classList.remove( 'ckg-fs-open' );
+			if ( document.fullscreenElement && document.exitFullscreen ) {
+				document.exitFullscreen().catch( function () {} );
+			}
+			if ( overlay.opener ) {
+				overlay.opener.focus();
+			}
+		}
+
+		function openOverlay( opener ) {
+			if ( !overlay ) {
+				overlay = document.createElement( 'div' );
+				overlay.className = 'ckg-er-fs';
+				overlay.setAttribute( 'role', 'dialog' );
+				overlay.setAttribute( 'aria-modal', 'true' );
+				overlay.setAttribute( 'aria-label', 'ClimateKG entity-relationship model, full screen' );
+				var close = document.createElement( 'button' );
+				close.type = 'button';
+				close.className = 'ckg-er-fs-close';
+				close.textContent = 'Close';
+				close.addEventListener( 'click', closeOverlay );
+				fsHost = document.createElement( 'div' );
+				fsHost.className = 'ckg-er-fs-body';
+				overlay.appendChild( close );
+				overlay.appendChild( fsHost );
+				document.body.appendChild( overlay );
+				document.addEventListener( 'keydown', function ( e ) {
+					if ( e.key === 'Escape' ) {
+						closeOverlay();
+					}
+				} );
+				// Leaving browser full screen (Esc, back gesture) also closes the overlay.
+				document.addEventListener( 'fullscreenchange', function () {
+					if ( !document.fullscreenElement ) {
+						closeOverlay();
+					}
+				} );
+				render( 'ckg-er-mermaid-svg-fs', fsHost ).then( function ( svg ) {
+					var vb = svg.viewBox.baseVal;
+					svg.removeAttribute( 'style' );
+					svg.removeAttribute( 'width' );
+					svg.removeAttribute( 'height' );
+					// As large as fits the screen (by height or width), never cropped.
+					svg.style.width = 'min( 100%, calc( ( 100vh - 4.5rem ) * ' + ( vb.width / vb.height ) + ' ) )';
+					svg.style.height = 'auto';
+				} );
+			}
+			overlay.opener = opener;
+			overlay.hidden = false;
+			document.documentElement.classList.add( 'ckg-fs-open' );
+			// Real full screen where the browser supports it (not on iPhone Safari); otherwise the overlay
+			// already fills the viewport.
+			if ( overlay.requestFullscreen ) {
+				overlay.requestFullscreen().catch( function () {} );
+			}
+			overlay.querySelector( 'button' ).focus();
+		}
+
+		function start() {
+			mw.loader.using( 'ext.climatekg.mermaid' ).then( function () {
+				mermaid = window.mermaid;
+				mermaid.initialize( {
+					startOnLoad: false,
+					securityLevel: 'strict',
+					theme: 'neutral',
+					fontSize: 14,
+					er: { nodeSpacing: 10, rankSpacing: 20, minEntityWidth: 60, entityPadding: 5 }
+				} );
+				return render( 'ckg-er-mermaid-svg', host );
+			} ).then( function () {
+				if ( svgBox ) {
+					svgBox.style.display = 'none';
+				}
+				var link = document.createElement( 'a' );
+				link.href = '#ckg-er-fullscreen';
+				link.textContent = 'View full screen';
+				link.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					openOverlay( link );
+				} );
+				var p = document.createElement( 'div' );
+				p.className = 'ckg-er-mermaid-links';
+				p.appendChild( link );
+				host.parentNode.insertBefore( p, host.nextSibling );
+			} ).catch( function () {
+				// Keep the SVG; drop the empty placeholder and any temporary element Mermaid left behind.
+				host.textContent = '';
+				host.hidden = true;
+				var leftover = document.getElementById( 'dckg-er-mermaid-svg' );
+				if ( leftover ) {
+					leftover.remove();
+				}
+				if ( svgBox ) {
+					svgBox.style.display = '';
+				}
+			} );
+		}
+
+		if ( !( 'IntersectionObserver' in window ) ) {
+			start();
+			return;
+		}
+		var observer = new IntersectionObserver( function ( entries ) {
+			if ( entries.some( function ( entry ) {
+				return entry.isIntersecting;
+			} ) ) {
+				observer.disconnect();
+				start();
+			}
+		}, { rootMargin: '400px 0px' } );
+		// The placeholder is empty until rendered, so watch the SVG that is shown meanwhile.
+		observer.observe( svgBox || host );
+	}
+
+	buildErMermaid();
 }() );

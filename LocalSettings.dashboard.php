@@ -18,6 +18,26 @@ if ( is_dir( '/climatekg-resources/dashboard' ) ) {
 		'remoteBasePath' => $wgScriptPath,
 		'packageFiles' => [ 'plotly-basic.min.js' ],
 	];
+	// Mermaid (MIT, mermaid 11.17.2 browser bundle, unmodified, self-hosted) for the native ER diagram.
+	// ResourceLoader's JS minifier corrupts the bundle, so mermaid-boot.js receives its text as a data
+	// file (mermaid-code.json, generated from mermaid.min.js) and runs it as a global script.
+	// Loaded on demand only.
+	$wgResourceModules['ext.climatekg.mermaid'] = [
+		'localBasePath' => '/climatekg-resources/dashboard',
+		'remoteBasePath' => $wgScriptPath,
+		'packageFiles' => [
+			'mermaid-boot.js',
+			[
+				'name' => 'mermaid-code.json',
+				'callback' => static function () {
+					return file_get_contents( '/climatekg-resources/dashboard/mermaid.min.js' );
+				},
+				'versionCallback' => static function () {
+					return new \MediaWiki\ResourceLoader\FilePath( 'mermaid.min.js' );
+				},
+			],
+		],
+	];
 	$wgResourceModules['ext.climatekg.dashboard'] = [
 		'localBasePath' => '/climatekg-resources/dashboard',
 		'remoteBasePath' => $wgScriptPath,

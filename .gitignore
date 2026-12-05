@@ -23,3 +23,7 @@ wikibase-images-*.tar.gz
 *.zip
 
 
+
+# Python bytecode
+__pycache__/
+*.pyc

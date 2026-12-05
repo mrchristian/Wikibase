@@ -104,6 +104,31 @@
 		}
 	}
 
+	// Short link (UrlShortener, action=shortenurl on this wiki) for a URL. Asking for the same URL again
+	// returns the same code, so nothing piles up. Resolves to the long URL if anything goes wrong.
+	function shorten( longUrl ) {
+		return fetch( mw.util.wikiScript( 'api' ), {
+			method: 'POST',
+			body: new URLSearchParams( { action: 'shortenurl', format: 'json', url: longUrl } )
+		} )
+			.then( function ( response ) {
+				if ( !response.ok ) {
+					throw new Error( 'HTTP ' + response.status );
+				}
+				return response.json();
+			} )
+			.then( function ( data ) {
+				return data.shortenurl.shorturl;
+			} )
+			.catch( function () {
+				return longUrl;
+			} );
+	}
+
+	// "Browse" opens the query RESULT (the Query UI's embed view: a rendered table, not the query editor)
+	// at a short URL. The href starts as the long result URL (works without any wait, and if the short
+	// link cannot be made); on first hover, focus or touch it is swapped for the short link, so every
+	// kind of click (also middle click, copy link) gets the short one. Only links that are used cost a request.
 	function addBrowseLink( id, panel ) {
 		var el = card( id );
 		if ( !el || el.querySelector( '.ckg-stat-link' ) ) {
@@ -113,10 +138,36 @@
 			panel.where.replace( /\?s\b/g, '?item' ) +
 			' SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } ' +
 			'ORDER BY ?itemLabel LIMIT 500';
+		var longUrl = new URL( cfg.queryUi + 'embed.html#' + encodeURIComponent( list ), location.href ).href;
 		var a = document.createElement( 'a' );
 		a.className = 'ckg-stat-link';
-		a.href = cfg.queryUi + '#' + encodeURIComponent( list );
+		a.href = longUrl;
 		a.textContent = 'Browse \u2192';
+		var pending = null;
+
+		function resolve() {
+			if ( !pending ) {
+				pending = shorten( longUrl ).then( function ( url ) {
+					a.href = url;
+					return url;
+				} );
+			}
+			return pending;
+		}
+
+		[ 'pointerenter', 'focus', 'touchstart' ].forEach( function ( type ) {
+			a.addEventListener( type, resolve, { passive: true } );
+		} );
+		// A click before the short link is ready waits for it (usually a few milliseconds).
+		a.addEventListener( 'click', function ( e ) {
+			if ( e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.href !== longUrl ) {
+				return;
+			}
+			e.preventDefault();
+			resolve().then( function ( url ) {
+				location.href = url;
+			} );
+		} );
 		el.appendChild( a );
 	}
 

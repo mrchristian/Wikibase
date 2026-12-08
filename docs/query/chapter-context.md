@@ -138,14 +138,16 @@ python scripts\sparql-env-queries.py --publish --env local --apply    # edits th
 - If the page does not exist, it is created from `docs/project-sparql-examples.wikitext` (the five dataset samples) plus the chapter section.
 - The example's `#defaultView:Table` line is kept, so the result opens as a table.
 
-**Status (2026-12-04):**
+**Status (verified 2026-12-08, read-only from outside):**
 
 | Environment | `Project:SPARQL/examples` page | Chapter example |
 |---|---|---|
-| LOCAL | exists | **published**, tested in the UI: listed under "Chapter context", runs, 53 rows in about 7 s |
-| DEV | not checked | not published |
-| TEST | not checked | not published |
-| PROD | **missing** (so the Examples button has nothing to show) | not published |
+| LOCAL | exists (checked 2026-12-04) | published, tested in the UI: listed under "Chapter context", runs, 53 rows in about 7 s |
+| DEV | exists (last edit 2026-12-04) | published, query returns rows |
+| TEST | exists (last edit 2026-12-04) | published, query returns rows |
+| PROD | exists (last edit 2026-12-04) | published, query returns rows |
+
+On DEV, TEST and PROD the page also holds the five dataset samples from `docs/project-sparql-examples.wikitext`; each of them returns rows on the proxy of its environment.
 
 **The page text contains the host.** After a database promotion (for example DEV -> TEST) the example on the target still carries the source's host and returns no rows there. Re-run `--publish --env <target> --apply` after every promotion. The config-only deploy scripts do not touch wiki pages either.
 

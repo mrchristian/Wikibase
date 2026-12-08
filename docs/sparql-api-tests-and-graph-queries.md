@@ -229,7 +229,7 @@ Usage:
 - Filter in the result table by `section`.
 - The 9-row limits are `LIMIT 9` in the two sub-queries.
 - Other environment: use the ready-made `docs/sparql/chapter-context.{local,dev,test,prod}.rq` (only the host in the six `PREFIX` lines differs: LOCAL `http://localhost:8080`, DEV `https://dev-climatekg.tibwiki.io`, TEST `https://test-climatekg.tibwiki.io`, PROD `https://climatekg.tibwiki.io`). They are generated from the master with `python scripts\sparql-env-queries.py --write-files`.
-- Query UI "Examples" button: `python scripts\sparql-env-queries.py --publish --env <local|dev|test|prod> [--apply]` adds the query to that environment's `Project:SPARQL/examples` page (dry run without `--apply`). Published on LOCAL on 2026-12-04; see [`docs/query/chapter-context.md`](query/chapter-context.md#in-the-query-ui-examples-button).
+- Query UI "Examples" button: `python scripts\sparql-env-queries.py --publish --env <local|dev|test|prod> [--apply]` adds the query to that environment's `Project:SPARQL/examples` page (dry run without `--apply`). Published on LOCAL, DEV, TEST and PROD (checked 2026-12-08); see [`docs/query/chapter-context.md`](query/chapter-context.md#in-the-query-ui-examples-button).
 - Check on PROD (2026-12-04, about 3 s): Asia returns 53 rows (5 hierarchy, 16 authors, 14 bibliographic, 9 acronyms, 9 glossary terms); Atlas returns 56. Without the limits Europe returned 1,378 rows.
 
 Model notes (what the query relies on):

@@ -1,5 +1,5 @@
 <?php
-// TRIAL: LOCAL (docker-compose.override.yml) and DEV (docker-compose.dev.yml); not mounted on TEST/PROD
+// Mounted on LOCAL (docker-compose.override.yml), DEV, TEST and PROD (docker-compose.<env>.yml)
 // Extension:UnlinkedWikibase -- cached reads of OUR OWN Wikibase (not Wikidata).
 // https://www.mediawiki.org/wiki/Extension:UnlinkedWikibase
 //

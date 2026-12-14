@@ -1,5 +1,5 @@
 <?php
-// EXPERIMENT (branch experiment/unlinkedwikibase, LOCAL only)
+// TRIAL: LOCAL (docker-compose.override.yml) and DEV (docker-compose.dev.yml); not mounted on TEST/PROD
 // Extension:UnlinkedWikibase -- cached reads of OUR OWN Wikibase (not Wikidata).
 // https://www.mediawiki.org/wiki/Extension:UnlinkedWikibase
 //

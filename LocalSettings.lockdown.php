@@ -17,4 +17,21 @@
 
 if ( file_exists( "$IP/extensions/Lockdown/extension.json" ) ) {
 	wfLoadExtension( 'Lockdown' );
+
+	// --- tdm-research: new namespace, readable by logged-in users only -------------------
+	// Defined here (not in LocalSettings.namespaces.php, which is mounted on every
+	// environment) so the namespace and its restriction always travel together; the
+	// namespace must never exist on an environment without Lockdown. Move both when rolling out.
+	// Even id = content namespace, odd id = its talk namespace (3000/3001 are IPCC).
+	define( 'NS_TDM_RESEARCH',      3002 );
+	define( 'NS_TDM_RESEARCH_TALK', 3003 );
+	$wgExtraNamespaces[ NS_TDM_RESEARCH      ] = 'tdm-research';
+	$wgExtraNamespaces[ NS_TDM_RESEARCH_TALK ] = 'tdm-research_talk';
+	$wgNamespacesWithSubpages[ NS_TDM_RESEARCH      ] = true;
+	$wgNamespacesWithSubpages[ NS_TDM_RESEARCH_TALK ] = true;
+
+	// Logged-in users only: anonymous visitors cannot read pages in either namespace.
+	// (Editing is already limited to logged-in users by LocalSettings.general.php.)
+	$wgNamespacePermissionLockdown[ NS_TDM_RESEARCH      ]['read'] = [ 'user' ];
+	$wgNamespacePermissionLockdown[ NS_TDM_RESEARCH_TALK ]['read'] = [ 'user' ];
 }

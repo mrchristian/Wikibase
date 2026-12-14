@@ -2,7 +2,13 @@
 
 How to enable MediaWiki URL short links and QR codes in this Wikibase deployment, starting with LOCAL (`http://localhost:8080`) and then extending to DEV/TEST/PROD.
 
-This guide is adapted from the corpus-mute implementation and rewritten for ClimateKG plus other self-hosted Wikibase instances.
+NB: In this context Wikibase Suite (WBS) services are URL path based and not subdomain based.
+
+| Service       | LOCAL Port | Remote (DEV/TEST/PROD) |
+|---------------|------------|------------------------|
+| Wiki          | 8080       | 443 (HTTPS)            |
+| Query UI      | 8081       | 443 (HTTPS at /query/) |
+| WDQS/SPARQL   | 9999       | 443 (HTTPS at /query/proxy/sparql) |
 
 ## Scope
 

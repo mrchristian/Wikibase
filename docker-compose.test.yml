@@ -35,6 +35,8 @@ services:
       - ./LocalSettings.general.php:/var/www/html/LocalSettings.d/LocalSettings.general.php:ro
       # Extension:UnlinkedWikibase (cached reads of our own Wikibase; trialled on LOCAL and DEV first)
       - ./LocalSettings.unlinkedwikibase.php:/config/LocalSettings.d/LocalSettings.unlinkedwikibase.php:ro
+      # Extension:Lockdown + tdm-research namespace (logged-in read only); trialled on LOCAL first. TEST only so far.
+      - ./LocalSettings.lockdown.php:/config/LocalSettings.d/LocalSettings.lockdown.php:ro
       - ./climatekg-web-logos/climatekg-logo.png:/var/www/html/images/ckglogo1.png:ro
       - ./climatekg-web-logos/climatekg-logo.svg:/var/www/html/images/ckglogo1.svg:ro
 

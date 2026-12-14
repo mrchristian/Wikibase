@@ -1,5 +1,5 @@
 <?php
-// EXPERIMENT: LOCAL only (docker-compose.override.yml); not mounted on DEV/TEST/PROD
+// Mounted on LOCAL (docker-compose.override.yml) and TEST (docker-compose.test.yml); not yet on DEV/PROD.
 // Extension:Lockdown -- per-namespace / per-page-action / per-special-page access restrictions.
 // https://www.mediawiki.org/wiki/Extension:Lockdown
 //

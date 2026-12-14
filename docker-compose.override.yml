@@ -12,6 +12,8 @@ services:
     volumes:
       # EXPERIMENT (branch experiment/unlinkedwikibase): LOCAL only, not mounted on DEV/TEST/PROD
       - ./LocalSettings.unlinkedwikibase.php:/config/LocalSettings.d/LocalSettings.unlinkedwikibase.php:ro
+      # EXPERIMENT (branch experiment/lockdown): LOCAL only, not mounted on DEV/TEST/PROD
+      - ./LocalSettings.lockdown.php:/config/LocalSettings.d/LocalSettings.lockdown.php:ro
 
   wdqs:
     ports:

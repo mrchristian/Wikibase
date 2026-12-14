@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git curl unzip 
  && if [ ! -d /var/www/html/extensions/SPARQL ]; then git clone --depth 1 https://github.com/ProfessionalWiki/SPARQL.git /var/www/html/extensions/SPARQL; fi \
  && if [ ! -d /var/www/html/extensions/UrlShortener ]; then git clone --depth 1 --branch REL1_46 https://gerrit.wikimedia.org/r/mediawiki/extensions/UrlShortener.git /var/www/html/extensions/UrlShortener; fi \
  && if [ ! -d /var/www/html/extensions/UnlinkedWikibase ]; then git clone --depth 1 https://gerrit.wikimedia.org/r/mediawiki/extensions/UnlinkedWikibase.git /var/www/html/extensions/UnlinkedWikibase; fi \
+ && if [ ! -d /var/www/html/extensions/Lockdown ]; then git clone --depth 1 --branch REL1_46 https://gerrit.wikimedia.org/r/mediawiki/extensions/Lockdown.git /var/www/html/extensions/Lockdown; fi \
  && if [ ! -d /var/www/html/extensions/Elastica ]; then git clone --depth 1 --branch REL1_46 https://gerrit.wikimedia.org/r/mediawiki/extensions/Elastica.git /var/www/html/extensions/Elastica; fi \
  && if [ ! -d /var/www/html/extensions/CirrusSearch ]; then git clone --depth 1 --branch REL1_46 https://gerrit.wikimedia.org/r/mediawiki/extensions/CirrusSearch.git /var/www/html/extensions/CirrusSearch; fi \
  && if [ ! -d /var/www/html/extensions/WikibaseCirrusSearch ]; then git clone --depth 1 --branch REL1_46 https://gerrit.wikimedia.org/r/mediawiki/extensions/WikibaseCirrusSearch.git /var/www/html/extensions/WikibaseCirrusSearch; fi \

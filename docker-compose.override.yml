@@ -9,6 +9,9 @@ services:
   wikibase:
     ports:
       - "8080:80"
+    volumes:
+      # EXPERIMENT (branch experiment/unlinkedwikibase): LOCAL only, not mounted on DEV/TEST/PROD
+      - ./LocalSettings.unlinkedwikibase.php:/config/LocalSettings.d/LocalSettings.unlinkedwikibase.php:ro
 
   wdqs:
     ports:

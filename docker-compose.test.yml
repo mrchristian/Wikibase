@@ -23,6 +23,7 @@ services:
       MW_ADMIN_PASS: "${MW_ADMIN_PASS}"
       MW_ADMIN_EMAIL: "${MW_ADMIN_EMAIL:-simon.worthington@tib.eu}"
       MW_WG_SERVER: "https://${WIKIBASE_DOMAIN}"
+      UNLINKED_JOBRUNNER: "1"
       WDQS_PUBLIC_ENDPOINT_URL: "https://${WIKIBASE_DOMAIN}/query/proxy/sparql"
       WDQS_PUBLIC_FRONTEND_URL: "https://${WIKIBASE_DOMAIN}/query"
     ports:

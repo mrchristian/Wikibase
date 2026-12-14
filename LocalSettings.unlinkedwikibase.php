@@ -25,7 +25,10 @@ if ( file_exists( "$IP/extensions/UnlinkedWikibase/extension.json" ) ) {
 	// Durable cache in the database (objectcache table). The default main cache here is
 	// APCu (per-process, not shared with CLI), so jobs run via runJobs would never be seen
 	// by web requests. Note: a cache miss queues an 'UnlinkedWikibaseFetch' job and this
-	// stack has $wgJobRunRate = 0 (no job runner), so run them manually:
+	// stack has $wgJobRunRate = 0, so the jobs need a runner. TEST and PROD set
+	// UNLINKED_JOBRUNNER=1 (docker-compose.<env>.yml): scripts/deploy/ensure-localsettings-d.sh
+	// then runs a background loop (every 30 s, UnlinkedWikibaseFetch jobs only). On LOCAL/DEV
+	// run them manually:
 	//   docker exec wikibase php maintenance/run.php runJobs --type UnlinkedWikibaseFetch
 	$wgUnlinkedWikibaseCache = CACHE_DB;
 
